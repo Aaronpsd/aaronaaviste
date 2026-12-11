@@ -84,7 +84,7 @@ const FLAGS = [
   [/kaks\s+(eraldiseisvat\s+)?korterit|kahe\s+korteri|korterid\s+koos/i, 'mitu korterit'],
   [/kiire\s+ost|ostan\b|ostame\b|soovin\s+osta|igas\s+seisukorras/i, 'ostjapoolne kuulutus'],
   [/üürilepinguga|koormatud|üürnik(uga)?\b|rentnik/i, 'üürnikuga/koormatud'],
-  [/enampakkumi|kohtutäitur/i, 'enampakkumine/täitur'],
+  [/enampakkumi|kohtutäitur|oksjon/i, 'enampakkumine/täitur'],
   [/ametiruum|äripind|mitteeluruum|hoonestusõigus/i, 'ei ole tavaline eluruum'],
   [/valesti\s+ehitatud|katus[^.]{0,40}(lekk|probleem|valesti)/i, 'hoone/katuse probleem'],
   [/müüdud|broneeritud/i, 'müüdud/broneeritud'],
