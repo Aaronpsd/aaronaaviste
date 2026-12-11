@@ -26,7 +26,7 @@ const body = draftLines.slice(2).join('\n');
 
 // --- andmed
 function readJson(f) { try { return JSON.parse(fs.readFileSync(path.join(root, 'data', f), 'utf8')); } catch (e) { return []; } }
-const rows = [...readJson('kv_sale.json'), ...readJson('kv_sale_harju.json'), ...readJson('kv_rent.json')];
+const rows = [...readJson('kv_sale.json'), ...readJson('kv_sale_harju.json'), ...readJson('kv_rent.json'), ...readJson('kv_land.json')];
 const byId = new Map();
 for (const r of rows) if (r && r.id) byId.set(String(r.id), r);
 const idOf = (u) => { const m = u.match(/(\d{6,8})(?:\.html)?\/?$/); return m ? m[1] : null; };
