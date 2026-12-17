@@ -94,6 +94,33 @@ function analyse() {
   }
   return res.sort((a, b) => b.score - a.score);
 }
+// signaalid teistele skriptidele: id -> {drop: {first,last,rel}|null, sib: [teiste langenud korterite id-d samas majas]}
+function signals() {
+  const out = new Map();
+  const kd = rd('kaavee_drops.json', { items: [] });
+  const sale = [...rd('kv_sale.json'), ...rd('kv_sale_harju.json')];
+  const byB = new Map(); const dropById = new Map();
+  for (const x of kd.items) if (x.platform === 'KV' && x.status === 'ACTIVE' && x.priceInfo && x.priceInfo.rel <= -MIN_DROP) dropById.set(String(x.listingId), x);
+  for (const s of sale) {
+    if (!s.area || !s.price || !s.rooms) continue;
+    const yr = +((s.details || '').match(/ehitusaasta (\d{4})/) || [])[1] || 0;
+    if (/\buus\b/i.test(s.details || '') && yr >= 2024) continue;
+    const k = bld(s.address); if (!k) continue;
+    if (!byB.has(k)) byB.set(k, []);
+    byB.get(k).push(s);
+  }
+  for (const [k, list] of byB) {
+    const small = list.length <= MAX_BLD;
+    const dr = list.filter((s) => { const d = dropById.get(String(s.id)); return d && Math.abs(d.price - s.price) <= 1; });
+    for (const s of list) {
+      const d = dropById.get(String(s.id));
+      const own = d && Math.abs(d.price - s.price) <= 1 ? d.priceInfo : null;
+      const sib = small ? dr.filter((o) => String(o.id) !== String(s.id) && Math.abs(o.area / s.area - 1) <= AREA_TOL).map((o) => String(o.id)) : [];
+      if (own || sib.length) out.set(String(s.id), { drop: own, sib });
+    }
+  }
+  return out;
+}
 const sig = (r) => r.key + '#' + r.flats.map((f) => f.id + ':' + f.price).sort().join(',');
 
 function line(f) {
@@ -126,6 +153,7 @@ function mark() {
   fs.writeFileSync(path.join(D, 'sama_maja_saadetud.json'), JSON.stringify([...sent]));
   console.log('Märgitud:', sent.size);
 }
-const a = process.argv[2];
-if (a === '--fetch') fetchAll(); else if (a === '--daily') daily(); else if (a === '--mark-sent') mark();
+module.exports = { signals, bld };
+const a = require.main === module ? process.argv[2] : null;
+if (!require.main || require.main !== module) { /* moodul */ } else if (a === '--fetch') fetchAll(); else if (a === '--daily') daily(); else if (a === '--mark-sent') mark();
 else console.log('Kasutus: --fetch | --daily | --mark-sent');

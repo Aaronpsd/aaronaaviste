@@ -153,9 +153,15 @@ function rentComps(x) {
 // ===================== LÄBIRÄÄKIMINE =====================
 const cityAge = {};
 for (const c of new Set(clean.map((x) => x.city))) cityAge[c] = med(clean.filter((x) => x.city === c).map(ageDays)) || 30;
+let SIG = new Map();
+try { SIG = require('./sama_maja').signals(); } catch (e) { /* Kaavee andmed puuduvad */ }
+const sigOf = (x) => SIG.get(String(x.id)) || { drop: null, sib: [] };
 function negotiation(x) {
   const t = `${x.title} ${x.note}`;
   let neg = P.baseNeg; const why = [];
+  const sg = sigOf(x);
+  if (sg.drop) { neg += 0.01; why.push(`Kaavee: hind langenud ${Math.round(sg.drop.first)} → ${Math.round(sg.drop.last)} €`); }
+  if (sg.sib.length) { neg += 0.01; why.push(`samas majas on veel ${sg.sib.length} sarnast langenud hinnaga korterit`); }
   const ratio = ageDays(x) / Math.max(15, cityAge[x.city] || 30);
   if (ratio > 4) { neg += 0.06; why.push(`üleval ~${ageDays(x)} päeva (>4× piirkonna mediaan)`); }
   else if (ratio > 2) { neg += 0.03; why.push(`üleval ~${ageDays(x)} päeva (>2× piirkonna mediaan)`); }
@@ -256,32 +262,33 @@ function evaluate(list = clean) {
     const mvSame = saleComps(x, [x.cond]);
     const mvReno = saleComps(x, ['R', 'P']);
     const lowP = x.price < P.minPriceOther; // alla 15 000 € objekte vaadatakse ainult pikaajalise üüri jaoks
-    const base = { id: x.id, url: x.url, address: x.address, city: x.city, district: x.district, area: x.area, rooms: x.rooms, ask: x.price, bid: pr.bid, neg: pr.ng, cond: x.cond, details: x.details, title: x.title, note: x.note, ageDays: ageDays(x), reg: pr.reg.label, premium: pr.premium, extras: pr.ex, perM2: Math.round(x.price / x.area), mvPerM2: mvSame && mvSame.perM2, mvN: mvSame ? mvSame.n : 0 };
+    const sg = sigOf(x); const bonus = (sg.drop ? 1 : 0) + (sg.sib.length ? 1 : 0);
+    const base = { sg, bonus, id: x.id, url: x.url, address: x.address, city: x.city, district: x.district, area: x.area, rooms: x.rooms, ask: x.price, bid: pr.bid, neg: pr.ng, cond: x.cond, details: x.details, title: x.title, note: x.note, ageDays: ageDays(x), reg: pr.reg.label, premium: pr.premium, extras: pr.ex, perM2: Math.round(x.price / x.area), mvPerM2: mvSame && mvSame.perM2, mvN: mvSame ? mvSame.n : 0 };
     // pikaajaline üür
     if (rc && rc.perM2 && rc.n >= 3) {
       const rent = rc.perM2 * x.area * P.rentMult;
       const reno = x.cond === 'N' ? P.reno.cosm * x.area * P.renoMult : 0;
       const m = ltModel(x, pr, rent, reno);
-      out.lt.push({ ...base, rent, rentPerM2: rc.perM2, rentN: rc.n, rentLevel: rc.level, rentGrade: grade(rc.n, rc.level, x.village), m, reno, riskAdj: m.netY - pr.premium / 100, conf: grade(rc.n, rc.level, x.village), strategy: 'lt' });
+      out.lt.push({ ...base, rent, rentPerM2: rc.perM2, rentN: rc.n, rentLevel: rc.level, rentGrade: grade(rc.n, rc.level, x.village), m, reno, riskAdj: m.netY - pr.premium / 100 + 0.002 * bonus, conf: grade(rc.n, rc.level, x.village), strategy: 'lt' });
     }
     // lühiajaline üür
     {
       const reno = x.cond === 'N' ? P.reno.cosm * x.area * P.renoMult : 0;
       const m = lowP ? null : stModel(x, pr, reno);
-      if (m) out.st.push({ ...base, m, reno, riskAdj: m.netY - pr.premium / 100, conf: m.n >= 10 ? 'kõrge' : m.n >= 5 ? 'keskmine' : 'madal', village: x.village, strategy: 'st' });
+      if (m) out.st.push({ ...base, m, reno, riskAdj: m.netY - pr.premium / 100 + 0.002 * bonus, conf: m.n >= 10 ? 'kõrge' : m.n >= 5 ? 'keskmine' : 'madal', village: x.village, strategy: 'st' });
     }
     // flip
     if (!lowP && (x.cond === 'N' || x.cond === 'M') && mvReno && mvReno.perM2 && mvReno.n >= 3) {
       const m = flipModel(x, pr, mvReno.perM2);
       const ok = m.net >= P.flipMinProfit && m.pct >= P.flipMinPct && m.arv / (x.price) <= 2.2;
-      out.flip.push({ ...base, m, ok, arvPerM2: mvReno.perM2, arvN: mvReno.n, arvLevel: mvReno.level, conf: grade(mvReno.n, mvReno.level, x.village), strategy: 'flip', riskAdj: m.adj });
+      out.flip.push({ ...base, m, ok, arvPerM2: mvReno.perM2, arvN: mvReno.n, arvLevel: mvReno.level, conf: grade(mvReno.n, mvReno.level, x.village), strategy: 'flip', riskAdj: m.adj + 1000 * bonus });
     }
     // otse edasimüük
     if (!lowP && mvSame && mvSame.perM2 && mvSame.n >= 3) {
       const mvPrice = mvSame.perM2 * x.area;
       const disc = 1 - pr.bid / mvPrice;
       const m = directModel(x, pr, mvSame.perM2);
-      out.direct.push({ ...base, m, mvPrice, disc, discAsk: 1 - x.price / mvPrice, ok: disc >= P.directMinDisc && disc <= 0.5, tooGood: disc > 0.5, mvLevel: mvSame.level, conf: grade(mvSame.n, mvSame.level, x.village), strategy: 'direct', riskAdj: m.adj, mvN: mvSame.n });
+      out.direct.push({ ...base, m, mvPrice, disc, discAsk: 1 - x.price / mvPrice, ok: disc >= P.directMinDisc && disc <= 0.5, tooGood: disc > 0.5, mvLevel: mvSame.level, conf: grade(mvSame.n, mvSame.level, x.village), strategy: 'direct', riskAdj: m.adj + 1000 * bonus, mvN: mvSame.n });
     }
   }
   return out;

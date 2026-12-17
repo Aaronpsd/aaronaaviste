@@ -1,0 +1,84 @@
+Kinnisvara top 5 ja parimad pikaajalise üüri ja flipi diilid
+
+Selgitus: kõik objektid on kv.ee aktiivsed kuulutused hinnaga kuni 100 000 €. Järjestus on ühtne skoor = näitaja jagatud vastava mega-diili lävendiga (pikaajaline üür 3,5% risk. korr. netotootlus, remonti vajavatel korteritel (seisukord "vajab renoveerimist") 3,0%, lühiajaline 10%, flip 25 000 € puhaskasumit, otse edasimüük 30% alla turu). Hinnalangus (Kaavee) ja sama maja langus annavad skoorile väikese boonuse: läbirääkimisruumi +1 pp mõlema eest ning pikaajalise ja lühiajalise üüri tootlusele +0,2 pp, flipile ja edasimüügile +1 000 € puhaskasumit. Arvutusparameetrid: oma kapital 30%, laen 70% 4,5% 30 aastat, ostukulu 1,5%, müügikulu 3,5%. Võrdlushinnad on kv.ee kuulutuste PAKUTAVAD hinnad (mitte tehinguhinnad): tegelikke tehinguhindu meil objektide kaupa pole.
+
+TOP 5 KÕIKIDE PARAMEETRITE PÕHJAL
+
+1. Puiestee 5, Ülejõe, Tartu linn
+   1 tuba, 27,1 m², küsitav 29 000 € (1070 €/m²), pakutav hind läbirääkimistega 26 680 € (−8,0%)
+   Kuulutuse andmed: Korrus 1/2, Korteriomand, puitmaja, ehitusaasta 1900, vajab renoveerimist
+   https://www.kv.ee/muua-renoveerimist-vajav-korter-ulejoel-tegemist-2-3885247
+   Parim strateegia: Pikaajaline üür, skoor 2,58× lävend
+   Risk. korr. netotootlus 7,7%, netotootlus 8,5%, eeldatav üür 426 €/kuus
+   Signaal: hind langenud 31 500 € → 29 000 € (−7,9%, Kaavee viimase 45 päeva aknas; kogu ajalugu võib olla pikem); Kaavee täisajalugu: 39 900 € (2026-06-01) → 34 000 € (2026-06-18) → 31 500 € (2026-09-22) → 29 000 € (2026-11-17)
+   Usaldusväärsus: kõrge
+
+2. Pärnu mnt. 17, Viljandi, Viljandimaa
+   3 tuba, 53,5 m², küsitav 13 500 € (252 €/m²), pakutav hind läbirääkimistega 12 960 € (−4,0%)
+   Kuulutuse andmed: Korrus 1/2, Korteriomand, puitmaja, vajab renoveerimist, tahke kütus
+   https://www.kv.ee/kapitaalset-remonti-vajavas-seisukorras-korter-asu-3951333
+   Parim strateegia: Pikaajaline üür, skoor 2,5× lävend
+   Risk. korr. netotootlus 7,5%, netotootlus 9,0%, eeldatav üür 435 €/kuus
+   Signaal: Kaavee hinnalangust ega sama maja langust pole
+   Usaldusväärsus: kõrge
+
+3. Sitsi tn 9-21, Põhja-Tallinn, Tallinn
+   1 tuba, 20 m², küsitav 30 500 € (1525 €/m²), pakutav hind läbirääkimistega 29 280 € (−4,0%)
+   Kuulutuse andmed: Korrus 1/2, ehitusaasta 1905, vajab renoveerimist
+   https://www.kv.ee/sobiv-korter-investeeringuks-voi-arendamiseks-aken-3951433
+   Parim strateegia: Pikaajaline üür, skoor 2,27× lävend
+   Risk. korr. netotootlus 6,8%, netotootlus 7,3%, eeldatav üür 375 €/kuus
+   Signaal: Kaavee hinnalangust ega sama maja langust pole
+   Usaldusväärsus: kõrge
+
+4. Roosi tn 37, Ülejõe, Tartu linn
+   1 tuba, 20,4 m², küsitav 48 000 € (2353 €/m²), pakutav hind läbirääkimistega 44 640 € (−7,0%)
+   Kuulutuse andmed: Korrus 2/2, Kinnistu, puitmaja, ehitusaasta 1927, vajab renoveerimist
+   https://www.kv.ee/vaga-hea-asukohaga-renoveeritud-vajas-teisel-korru-3910834.html
+   Parim strateegia: Pikaajaline üür, skoor 2,12× lävend
+   Risk. korr. netotootlus 6,4%, netotootlus 7,4%, eeldatav üür 530 €/kuus
+   Signaal: Kaavee hinnalangust ega sama maja langust pole
+   Usaldusväärsus: kõrge
+
+5. Estonia pst 44, Ahtme, Kohtla-Järve
+   2 tuba, 48,6 m², küsitav 9000 € (185 €/m²), pakutav hind läbirääkimistega 8010 € (−11,0%)
+   Kuulutuse andmed: Korrus 5/5, Korteriomand, paneelmaja, ehitusaasta 1986, keskmises seisukorras
+   https://www.kv.ee/ida-virumaa-kohtla-jarve-ahtme-estonia-pst-44-2-tu-3806353
+   Parim strateegia: Pikaajaline üür, skoor 2,02× lävend
+   Risk. korr. netotootlus 7,1%, netotootlus 9,9%, eeldatav üür 240 €/kuus
+   Signaal: hind langenud 10 000 € → 9000 € (−10%, Kaavee viimase 45 päeva aknas; kogu ajalugu võib olla pikem); Kaavee täisajalugu: 16 000 € (2026-01-01) → 14 000 € (2026-02-26) → 12 000 € (2026-06-19) → 10 000 € (2026-07-25) → 9000 € (2026-11-09)
+   Usaldusväärsus: keskmine
+
+PARIM PIKAAJALISE ÜÜRI DIIL
+
+Puiestee 5, Ülejõe, Tartu linn
+   1 tuba, 27,1 m², küsitav 29 000 € (1070 €/m²), pakutav hind läbirääkimistega 26 680 € (−8,0%)
+   Kuulutuse andmed: Korrus 1/2, Korteriomand, puitmaja, ehitusaasta 1900, vajab renoveerimist
+   https://www.kv.ee/muua-renoveerimist-vajav-korter-ulejoel-tegemist-2-3885247
+   Eeldatav üür 426 €/kuus (15,7 €/m²), netotootlus 8,5%, risk. korr. 7,7%, laenumakse aastas 1136 €
+   Signaal: hind langenud 31 500 € → 29 000 € (−7,9%, Kaavee viimase 45 päeva aknas; kogu ajalugu võib olla pikem); Kaavee täisajalugu: 39 900 € (2026-06-01) → 34 000 € (2026-06-18) → 31 500 € (2026-09-22) → 29 000 € (2026-11-17)
+   Konservatiivne kontroll: kõigi 12 võrdlusüüri mediaan kuus on 448 € (pinda arvestamata); selle üüriga oleks netotootlus 9,1% (risk. korr. 8,1%).
+   Võrdlusüürid (kv.ee üürikuulutused, 12 võrdlust, mediaan 15,7 €/m²):
+     Jaama 65, Ülejõe: 28 m², üür 330 €/kuus (11,79 €/m²) https://www.kv.ee/uurile-anda-1-toaline-ahikuttega-korter-kesklinna-2321504
+     Ujula tn 2, Ülejõe: 25 m², üür 549 €/kuus (21,96 €/m²) https://www.kv.ee/uurile-anda-uus-loft-stiilis-korter-tartu-kesklinn-3822098
+     Pärna, Ülejõe: 25 m², üür 325 €/kuus (13 €/m²) https://www.kv.ee/esimesel-tasumisel-uhe-kuu-uur-maakleritasu-tagati-2928980
+     Uus 9, Ülejõe: 30,2 m², üür 380 €/kuus (12,58 €/m²) https://www.kv.ee/uurile-anda-heas-korras-uhetoaline-korter-ulejoe-p-3951325
+   Võrdlusmüügid (sama piirkond, kõik seisukorrad) (kv.ee müügikuulutused, 17 võrdlust, mediaan 2861 €/m²):
+     L. Puusepa 24, Veeriku: 27,2 m², 65 000 € (2390 €/m²) https://www.kv.ee/muua-2-toaline-korter-hinnatud-veeriku-linnaosas-s-3949755
+     Lääne 3, Jaamamõisa: 26,9 m², 65 000 € (2416 €/m²) https://www.kv.ee/pakkumisse-on-tulnud-lihtsa-viimistlusega-1-toalin-3892899
+     Puiestee tn 43, Ülejõe: 28 m², 88 000 € (3143 €/m²) https://www.kv.ee/aitan-teid-kinnisvara-muumisel-ja-uurile-andmisel-3945156
+     Võru tn 116, Äsja renoveeritud maja!: 28,3 m², 76 000 € (2686 €/m²) https://www.kv.ee/muugile-on-tulnud-kesklinna-lahedal-asuv-1-toaline-3945371
+
+PARIM FLIPI DIIL
+
+Kauba tn 24, Kesklinn, Tallinn
+   2 tuba, 40,5 m², küsitav 100 000 € (2469 €/m²), pakutav hind läbirääkimistega 96 000 € (−4,0%)
+   Kuulutuse andmed: Korrus 1/2, Korteriomand, puitmaja, keskmises seisukorras, keraamiline pliit
+   https://www.kv.ee/muua-hubane-kahetoaline-korter-tallinnas-kauba-tan-3953224
+   Remont 18 225 € (keskmine), müük pärast remonti 164 972 €, puhaskasum 30 609 €
+   Signaal: Kaavee hinnalangust ega sama maja langust pole
+   Remonditud võrdlusmüügid (müügihinna alus; müügihind arvutuses = mediaan × pind, miinus müügivahe ja mudeli korrektsioon) (kv.ee müügikuulutused, 135 võrdlust, mediaan 4243 €/m²):
+     Villardi tn 22, Kesklinn: 40,5 m², 185 000 € (4568 €/m²) https://www.kv.ee/muume-hea-asukohaga-hubane-2-toaline-korter-korter-3953230
+     Pärnu mnt 66, Kesklinn: 40,6 m², 144 000 € (3547 €/m²) https://www.kv.ee/valguskullane-korter-hinnatud-uue-maailma-asumis-k-3946150
+     Toom-Kuninga tn 23, Uus- Maailm: 40,4 m², 157 000 € (3886 €/m²) https://www.kv.ee/super-asukoht-tule-kohapeale-tutvuma-korter-vabane-3943687
+     Maneeži tn 5, Kesklinn: 40,6 m², 164 900 € (4062 €/m²) https://www.kv.ee/muua-taielikult-renoveeritud-2-toaline-korter-tall-3951358
