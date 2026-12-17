@@ -11,7 +11,7 @@ const nm = (v, d = 1) => String(+v.toFixed(d)).replace('.', ',');
 const med = (a) => { const s = [...a].sort((x, y) => x - y); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 const ev = T.evaluate();
 // kuulutuse pealkiri/märkus viitab külale/alevikule/kaugusele, kuigi aadress ütleb linn -> asukoht ebakindel, jätame välja
-const LOC = /k[üu]la\b|külas|alevik|autosõitu|km kaugusel|maakodu/i;
+const LOC = /(^|[\s,.(])(küla|külas|alevik\w*)(?=[\s,.!)]|$)|autosõitu|km kaugusel|maakodu/i;
 const locOK = (x) => !LOC.test(`${x.title} ${x.note}`) || LOC.test(x.address);
 const ok = (x) => T.confOK(x) && locOK(x);
 // ühtne skoor = näitaja / vastav mega-lävend

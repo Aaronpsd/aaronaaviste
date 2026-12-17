@@ -74,7 +74,8 @@ for (const x of rawSale) {
   sale.set(o.id, o);
 }
 const saleAll = [...sale.values()];
-const rentAll = rawRent.map((x) => ({ ...x, ...geo(x.address) })).filter((x) => x.price > 80 && x.price < 4000 && x.area > 10);
+const ROOMRENT = /lukustatav|jagatud köök|ühiskasutuses|\btuba\s+\d+\s*m|tuba üürile|väike tuba|toakaaslane|diivan.{0,40}voodi|\d\s*tuba\s.{0,30}\d-toalis|kommunaalkulud jagatakse|klappvoodi|twin studio/i; // toaüürid ei ole korteri üüri võrdlus
+const rentAll = rawRent.map((x) => ({ ...x, ...geo(x.address) })).filter((x) => x.price > 80 && x.price < 4000 && x.area > 10 && !ROOMRENT.test(`${x.title} ${x.note}`));
 const maxId = Math.max(...saleAll.map((x) => +x.id));
 const ageDays = (x) => Math.round((maxId - +x.id) / 500);
 
