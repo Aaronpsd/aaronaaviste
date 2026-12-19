@@ -30,12 +30,16 @@ function parsePage() {
   });
 }
 
-async function scrape({ dealType, priceMax, county, maxPages = 60, delayMs = 1500, log = console.log }) {
+class BlockedError extends Error {}
+// delayMs = baaspaus lehtede vahel (lisandub juhuslik 0-50%); known = Set juba teadaolevatest id-dest (inkrementaalrežiim):
+// peatub, kui 2 lehte järjest ei sisalda ühtegi uut id-d.
+async function scrape({ dealType, priceMax, county, maxPages = 60, delayMs = 3000, known = null, log = console.log }) {
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ locale: 'et-EE', userAgent: UA });
   const page = await ctx.newPage();
   const seen = new Map();
   let failStreak = 0;
+  let noNewStreak = 0;
   for (let p = 1; p <= maxPages; p++) {
     const base = dealType === 1 ? '/korterid-muuk' : '/korterid-uur';
     const params = [];
@@ -47,17 +51,20 @@ async function scrape({ dealType, priceMax, county, maxPages = 60, delayMs = 150
     let ok = false;
     for (let attempt = 1; attempt <= 4; attempt++) {
       try {
-        await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 });
+        const resp = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 });
+        if ((resp && resp.status() === 403) || /Sorry, you have been blocked/i.test(await page.title().catch(() => '') + (await page.evaluate(() => document.body.innerText.slice(0, 200)).catch(() => '')))) throw new BlockedError('kv.ee blokeerib (Cloudflare 403)');
         await page.waitForSelector('article.object-type-apartment', { timeout: 15000 });
         items = await page.evaluate(parsePage);
         ok = true;
         break;
       } catch (e) {
+        if (e instanceof BlockedError) { await browser.close(); throw e; } // ära proovi uuesti: koormus ainult suurendaks blokki
         if (attempt === 4) log(`  leht ${p}: ${e.message.split('\n')[0]}`);
         await sleep(2000 * attempt);
       }
     }
     const before = seen.size;
+    const newCount = known ? items.filter((i) => i.id && !known.has(i.id)).length : null;
     items.forEach((i) => i.id && seen.set(i.id, i));
     log(`kv.ee dealType=${dealType} leht ${p}: ${items.length} kuulutust, uusi ${seen.size - before}`);
     if (!ok) {
@@ -66,13 +73,14 @@ async function scrape({ dealType, priceMax, county, maxPages = 60, delayMs = 150
     }
     failStreak = 0;
     if (!items.length || seen.size === before) break; // lõpp või sama leht uuesti
-    await sleep(delayMs);
+    if (known) { noNewStreak = newCount === 0 ? noNewStreak + 1 : 0; if (noNewStreak >= 2) { log('  2 lehte järjest ilma uute kuulutusteta, lõpetan'); break; } }
+    await sleep(delayMs * (1 + Math.random() * 0.5));
   }
   await browser.close();
   return [...seen.values()];
 }
 
-module.exports = { scrape };
+module.exports = { scrape, BlockedError };
 
 if (require.main === module) {
   const [dealType = '1', maxPages = '2', priceMax = ''] = process.argv.slice(2);
