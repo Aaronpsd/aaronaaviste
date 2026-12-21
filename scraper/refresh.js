@@ -20,6 +20,9 @@ const sets = [
 ];
 const existing = Object.fromEntries(sets.map((s) => [s.file, rd(s.file)]));
 const missing = sets.some((s) => existing[s.file].length < 200);
+const LOCAL = process.env.REFRESH_LOCAL === '1'; // käivitatud kasutaja enda arvutis (scraper/lokaalne.sh)
+const localAge = state.localAt ? (Date.now() - new Date(state.localAt).getTime()) / 36e5 : 999; // tunde
+if (!LOCAL && localAge < 30) { console.log(`valmis (kohalik skaneering ${state.localAt}, ${localAge.toFixed(1)} h vana; kv.ee-le päringuid ei tehtud)`); process.exit(0); }
 const full = process.env.REFRESH_FULL === '1' || missing || ageDays > 7 || new Date().getUTCDay() === 1;
 (async () => {
   fs.mkdirSync(D, { recursive: true });
@@ -44,6 +47,9 @@ const full = process.env.REFRESH_FULL === '1' || missing || ageDays > 7 || new D
     if (e instanceof BlockedError) { console.log('BLOKK: ' + e.message + '. Andmeid ei muudetud.'); process.exit(3); }
     console.log('VIGA: ' + e.message); process.exit(2);
   }
-  if (full) fs.writeFileSync(STATE, JSON.stringify({ lastFull: new Date().toISOString() }));
+  const ns = { ...state };
+  if (full) ns.lastFull = new Date().toISOString();
+  if (LOCAL) ns.localAt = new Date().toISOString();
+  fs.writeFileSync(STATE, JSON.stringify(ns));
   console.log(`valmis (${full ? 'täielik' : 'inkrementaalne'}, ${today}): ${sum.join(', ')}`);
 })();
