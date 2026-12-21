@@ -289,7 +289,26 @@ function daily() {
   const ev = evalAll();
   const mega = T.megaDeals(ev);
   const sent = readSent();
-  const fresh = mega.filter((m) => !sent.has(m.x.id) || m.x.ask < sent.get(m.x.id));
+  const LOC = /(^|[\s,.(])(küla|külas|alevik\w*)(?=[\s,.!)]|$)|autosõitu|km kaugusel|maakodu/i;
+  const locOK = (x) => !LOC.test(`${x.title} ${x.note}`) || LOC.test(x.address);
+  const { execFileSync } = require('child_process');
+  const statusOf = (id) => { try { return JSON.parse(execFileSync('curl', ['-s', '--max-time', '20', `https://api.flodur.ee/kaavee/v1/deal/KV/${id}`], { encoding: 'utf8' })).status || null; } catch (e) { return null; } };
+  const dropped = [];
+  const fresh = mega.filter((m) => !sent.has(m.x.id) || m.x.ask < sent.get(m.x.id)).filter((m) => {
+    const x = m.x;
+    if (!locOK(x)) { dropped.push(`${short(x.address)}: küla/alevik`); return false; }
+    if (m.strategy === 'Otse edasimüük' && (x.cond === 'N' || x.disc > 0.4)) { dropped.push(`${short(x.address)}: otse edasimüügi turuväärtus ebausaldusväärne`); return false; }
+    if (m.strategy === 'Flip' && x.cond === 'N' && x.arvLevel !== 'asum') { dropped.push(`${short(x.address)}: flipi ARV ebausaldusväärne`); return false; }
+    const st = statusOf(x.id);
+    if (st && st !== 'ACTIVE') { dropped.push(`${short(x.address)}: Kaavee staatus ${st}`); return false; }
+    return true;
+  });
+  if (dropped.length) console.log('Välja jäetud: ' + dropped.join('; '));
+  // sama objekt mitme strateegiana: jäta parim (mega on juba key järgi sorteeritud)
+  const seenId = new Set();
+  for (let i = fresh.length - 1; i >= 0; i--) { /* säilita esimene (parim) */ }
+  const uniq = fresh.filter((m) => (seenId.has(m.x.id) ? false : (seenId.add(m.x.id), true)));
+  fresh.length = 0; fresh.push(...uniq);
   const top = top3Of(ev);
   const summary = { date: new Date().toISOString().slice(0, 10), analysed: T.clean.length, newInDay: T.clean.filter((x) => T.ageDays(x) <= 1).length, mega: mega.length, newMega: fresh.length };
   const best = {
@@ -311,14 +330,12 @@ function daily() {
     if (x.strategy === 'direct') body.push(`Miks mega diil: ostuhind ${pct(x.disc, 0)} alla turuväärtuse (${Math.round(x.mvPerM2)} €/m² mediaan, ${x.mvN} võrdlust; objekt ${eur(x.perM2)}/m²); müüja viited kiirele müügile/hinnalangetusele.`);
     else if (x.strategy === 'flip') body.push(`Miks mega diil: ARV ${eur(x.m.arv)} (${Math.round(x.arvPerM2)} €/m², ${x.arvN} võrdlust) vs ostuhind ${eur(x.bid)} + remont ${eur(x.m.reno)}; puhaskasum ${pct(x.m.pct, 0)} kogukuludest.`);
     else if (x.strategy === 'st') body.push(`Miks mega diil: ööhind ~${eur(x.m.adr)} × 365 × ${pct(x.m.occ, 0)} täituvus = ${eur(x.m.rev)} käivet; netotulu ${eur(x.m.noi)} investeeringult ${eur(x.m.invest)}. Piirkonna ööhind põhineb Booking.com valimil, täituvus on hinnang.`);
-    else body.push(`Miks mega diil: turuüür ${eur(x.rent)}/kuus (${x.rentN} võrdlust) vs hind ${eur(x.bid)}; NOI ${eur(x.m.noi)}; pakkumise hind ${eur(x.perM2)}/m² vs piirkonna ${x.mvPerM2 ? Math.round(x.mvPerM2) + ' €/m²' : '—'}.`);
+    else body.push(`Miks mega diil: turuüür ${eur(x.rent)}/kuus (${x.rentN} võrdlust) vs hind ${eur(x.bid)}; NOI ${eur(x.m.noi)} aastas investeeringult ${eur(x.m.invest)} (ostuhind + ostukulud${x.reno ? ' + remont ' + eur(x.reno) : ''}); pakkumise hind ${eur(x.perM2)}/m² vs piirkonna ${x.mvPerM2 ? Math.round(x.mvPerM2) + ' €/m²' : '—'}.`);
     body.push(`Suurim risk / kontrolli enne helistamist: ${flagsOf(x).join('; ')}. KÜ põhikiri, majandusaasta aruanne, remondifondi seis, laenud, üürilepingud, kütteviis.`);
     const mb = x.strategy === 'lt' ? maxBidLT(x, x.cond === 'N' ? P.megaLTreno : P.megaLT) : x.strategy === 'st' ? maxBidST(x, P.megaST) : x.strategy === 'flip' ? maxBidFlip(x) : maxBidDirect(x);
-    body.push(`Maksimaalne pakkumise hind: ${mb ? eur(mb) : eur(x.ask)}.\n`);
+    body.push(`Maksimaalne pakkumise hind: ${mb ? eur(Math.min(mb, x.ask)) : eur(x.ask)}.\n`);
   }
   body.push(`Täna analüüsiti ${summary.analysed} objekti (uusi kuulutusi viimase päeva jooksul: ${summary.newInDay}).`);
-  body.push('Hetke nr 1 igas strateegias:');
-  body.push('- ' + line('lt', 'Pikaajaline üür')); body.push('- ' + line('st', 'Lühiajaline üür')); body.push('- ' + line('flip', 'Flip')); body.push('- ' + line('direct', 'Otse edasimüük'));
   fs.writeFileSync(path.join(D, 'mega_email.txt'), `${subject}\n\n${body.join('\n')}`);
   fs.writeFileSync(path.join(D, 'mega_ids.json'), JSON.stringify(fresh.slice(0, 5).map((m) => ({ id: m.x.id, ask: m.x.ask, strategy: m.strategy }))));
   console.log(`MEGA: ${fresh.length} uut mega diili. E-kiri valmis: data/mega_email.txt. ${subject}`);
