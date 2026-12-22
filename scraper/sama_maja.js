@@ -124,7 +124,7 @@ function signals() {
 const sig = (r) => r.key + '#' + r.flats.map((f) => f.id + ':' + f.price).sort().join(',');
 
 function line(f) {
-  const base = `${f.address.split(',').slice(0, 1)[0]}: ${f.rooms ? f.rooms + ' tuba, ' : ''}${String(f.area).replace('.', ',')} m², ${eur(f.price)} (${eur(f.eurM2)}/m²)`;
+  const base = `${f.address.split(',').slice(0, 1)[0]}: ${f.rooms ? f.rooms + ' tuba, ' : ''}${String(f.area).replace('.', ',')} m², ${eur(f.price)} (${eur(f.price / f.area)}/m²)`;
   const d = f.drop ? `; hind langenud ${eur(f.drop.first)} → ${eur(f.drop.last)} (−${pct(f.drop.rel)}) [Kaavee]` : '; hind pole langenud';
   return `${base}${d}\n  ${f.url}`;
 }
