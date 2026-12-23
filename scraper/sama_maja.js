@@ -57,7 +57,7 @@ function analyse() {
   const byId = new Map(); sale.forEach((s) => byId.set(String(s.id), s));
   const buildings = new Map();
   for (const s of sale) {
-    if (!s.area || !s.price || !s.rooms) continue;
+    if (!s.area || !s.price || s.price < 1000 || !s.rooms) continue; // price<1000: kohatäide (nt 1 €)
     if (/villa|talu|majaosa|maja\b/i.test(s.details || '') && !/korteriomand/i.test(s.details || '')) continue;
     const yr = +((s.details || '').match(/ehitusaasta (\d{4})/) || [])[1] || 0;
     if (/\buus\b/i.test(s.details || '') && yr >= 2024) continue; // uusarendus
@@ -74,6 +74,19 @@ function analyse() {
     b.get(String(s.id)).drop = { first: x.priceInfo.first, last: x.priceInfo.last, rel: x.priceInfo.rel, date: x.date };
   }
   const res = [];
+  // Kaavee price-action päring on piiratud (500 kirjet), seega kontrollime majades, kus üks langus juba on, ka teiste korterite hinnaajaloo otse (deal API)
+  const dealDrop = (id) => {
+    try {
+      const r = JSON.parse(require('child_process').execFileSync('curl', ['-s', '-m', '30', `https://api.flodur.ee/kaavee/v1/deal/KV/${id}`], { encoding: 'utf8' }));
+      if (r.platform === 'KV' && r.status === 'ACTIVE' && r.priceInfo && r.priceInfo.rel <= -MIN_DROP) return { first: r.priceInfo.first, last: r.priceInfo.last, rel: r.priceInfo.rel, date: r.date, price: r.price };
+    } catch (e) { /* ignoreeri */ }
+    return null;
+  };
+  for (const [k, m] of buildings) {
+    const list0 = [...m.values()];
+    if (list0.length > MAX_BLD || list0.length < 2 || !list0.some((x) => x.drop)) continue;
+    for (const f of list0) { const d = dealDrop(f.id); f.drop = d && Math.abs(d.price - f.price) <= 1 ? { first: d.first, last: d.last, rel: d.rel, date: d.date } : null; } // alati deal API (price-action fail võib olla aegunud/mittetäielik)
+  }
   for (const [k, m] of buildings) {
     const list = [...m.values()];
     if (list.length > MAX_BLD) continue;
@@ -102,7 +115,7 @@ function signals() {
   const byB = new Map(); const dropById = new Map();
   for (const x of kd.items) if (x.platform === 'KV' && x.status === 'ACTIVE' && x.priceInfo && x.priceInfo.rel <= -MIN_DROP) dropById.set(String(x.listingId), x);
   for (const s of sale) {
-    if (!s.area || !s.price || !s.rooms) continue;
+    if (!s.area || !s.price || s.price < 1000 || !s.rooms) continue; // price<1000: kohatäide (nt 1 €)
     const yr = +((s.details || '').match(/ehitusaasta (\d{4})/) || [])[1] || 0;
     if (/\buus\b/i.test(s.details || '') && yr >= 2024) continue;
     const k = bld(s.address); if (!k) continue;
