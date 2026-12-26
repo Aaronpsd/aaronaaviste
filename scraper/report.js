@@ -67,7 +67,7 @@ function rowOf(rank, x, main, extra) {
 function flagsOf(x) {
   const f = [];
   if (x.extras.length) f.push(`riskilisad: ${x.extras.join(', ')}`);
-  f.push(`piirkond: ${x.reg} (riskipreemia ${x.premium.toFixed(1)} pp)`);
+  f.push(`piirkond: ${x.reg} (riskipreemia ${x.premium.toFixed(1).replace(".", ",")} pp)`);
   if (x.cond === 'N') f.push('kuulutuse järgi vajab remonti');
   if (x.ageDays > 180) f.push(`üleval ~${x.ageDays} päeva`);
   return f;
@@ -326,14 +326,14 @@ function daily() {
   const body = [];
   for (const m of fresh.slice(0, 5)) {
     const x = m.x;
-    body.push(`${short(x.address)}\nLINK: ${x.url}\nKüsitud ${eur(x.ask)}, pakkumisvahemik ${rangeStr(x)} (arvutuses ${eur(x.bid)})\nStrateegia: ${m.strategy}. ${m.main}.${x.m && x.m.netY !== undefined ? ' Netotootlus ' + pct(x.m.netY) + ', riskiga korrigeeritud ' + pct(x.riskAdj) + '.' : ''}${x.m && x.m.net !== undefined ? ' Puhaskasum ' + eur(x.m.net) + ', riskiga korrigeeritud ' + eur(x.m.adj) + '.' : ''}`);
+    body.push(`${short(x.address)}\nLINK: ${x.url}\nKüsitud ${eur(x.ask)}, pakkumisvahemik ${rangeStr(x)} (arvutuses ${eur(x.bid)})\nStrateegia: ${m.strategy}.${x.m && x.m.netY !== undefined ? '' : ' ' + m.main.charAt(0).toUpperCase() + m.main.slice(1) + '.'}${x.m && x.m.netY !== undefined ? ' Netotootlus ' + pct(x.m.netY) + ', riskiga korrigeeritud ' + pct(x.riskAdj) + '.' : ''}${x.m && x.m.net !== undefined ? ' Puhaskasum ' + eur(x.m.net) + ', riskiga korrigeeritud ' + eur(x.m.adj) + '.' : ''}`);
     if (x.strategy === 'direct') body.push(`Miks mega diil: ostuhind ${pct(x.disc, 0)} alla turuväärtuse (${Math.round(x.mvPerM2)} €/m² mediaan, ${x.mvN} võrdlust; objekt ${eur(x.perM2)}/m²); müüja viited kiirele müügile/hinnalangetusele.`);
     else if (x.strategy === 'flip') body.push(`Miks mega diil: ARV ${eur(x.m.arv)} (${Math.round(x.arvPerM2)} €/m², ${x.arvN} võrdlust) vs ostuhind ${eur(x.bid)} + remont ${eur(x.m.reno)}; puhaskasum ${pct(x.m.pct, 0)} kogukuludest.`);
     else if (x.strategy === 'st') body.push(`Miks mega diil: ööhind ~${eur(x.m.adr)} × 365 × ${pct(x.m.occ, 0)} täituvus = ${eur(x.m.rev)} käivet; netotulu ${eur(x.m.noi)} investeeringult ${eur(x.m.invest)}. Piirkonna ööhind põhineb Booking.com valimil, täituvus on hinnang.`);
-    else body.push(`Miks mega diil: turuüür ${eur(x.rent)}/kuus (${x.rentN} võrdlust) vs hind ${eur(x.bid)}; NOI ${eur(x.m.noi)} aastas investeeringult ${eur(x.m.invest)} (ostuhind + ostukulud${x.reno ? ' + remont ' + eur(x.reno) : ''}); pakkumise hind ${eur(x.perM2)}/m² vs piirkonna ${x.mvPerM2 ? Math.round(x.mvPerM2) + ' €/m²' : '—'}.`);
+    else body.push(`Miks mega diil: turuüür ${eur(x.rent)}/kuus (${x.rentN} võrdlust) vs hind ${eur(x.bid)}; NOI ${eur(x.m.noi)} aastas investeeringult ${eur(x.m.invest)} (ostuhind + ostukulud${x.reno ? ' + remont ' + eur(x.reno) : ''}); küsitud hind ${eur(x.perM2)}/m² vs piirkonna ${x.mvPerM2 ? Math.round(x.mvPerM2) + ' €/m²' : '—'}.`);
     body.push(`Suurim risk / kontrolli enne helistamist: ${flagsOf(x).join('; ')}. KÜ põhikiri, majandusaasta aruanne, remondifondi seis, laenud, üürilepingud, kütteviis.`);
     const mb = x.strategy === 'lt' ? maxBidLT(x, x.cond === 'N' ? P.megaLTreno : P.megaLT) : x.strategy === 'st' ? maxBidST(x, P.megaST) : x.strategy === 'flip' ? maxBidFlip(x) : maxBidDirect(x);
-    body.push(`Maksimaalne pakkumise hind: ${mb ? eur(Math.min(mb, x.ask)) : eur(x.ask)}.\n`);
+    body.push(`Maksimaalne pakkumise hind (lävendi täitmiseks, ülempiir küsitud hind): ${mb ? eur(Math.min(mb, x.ask)) : eur(x.ask)}.\n`);
   }
   body.push(`Täna analüüsiti ${summary.analysed} objekti (uusi kuulutusi viimase päeva jooksul: ${summary.newInDay}).`);
   fs.writeFileSync(path.join(D, 'mega_email.txt'), `${subject}\n\n${body.join('\n')}`);

@@ -305,8 +305,8 @@ const URGENT = /kiire|pakkumised?|pärand|kolin|välismaale|kiirmüük|lepime\s+
 function megaDeals(ev) {
   const res = [];
   const fresh = (x) => x.ageDays <= 30; // ainult värsked kuulutused: igapäevane teavitus
-  for (const x of ev.lt) if (fresh(x) && x.conf === 'kõrge' && x.riskAdj >= (x.cond === 'N' ? P.megaLTreno : P.megaLT)) res.push({ x, strategy: 'Pikaajaline üür', main: `risk. korr. netotootlus ${(x.riskAdj * 100).toFixed(1)}%`, key: x.riskAdj });
-  for (const x of ev.st) if (fresh(x) && x.conf === 'kõrge' && x.riskAdj >= (x.m.area === 'Pärnu' ? P.megaSTParnu : P.megaST)) res.push({ x, strategy: 'Lühiajaline üür', main: `risk. korr. netotootlus ${(x.riskAdj * 100).toFixed(1)}%`, key: x.riskAdj });
+  for (const x of ev.lt) if (fresh(x) && x.conf === 'kõrge' && x.riskAdj >= (x.cond === 'N' ? P.megaLTreno : P.megaLT)) res.push({ x, strategy: 'Pikaajaline üür', main: `risk. korr. netotootlus ${(x.riskAdj * 100).toFixed(1).replace('.', ',')}%`, key: x.riskAdj });
+  for (const x of ev.st) if (fresh(x) && x.conf === 'kõrge' && x.riskAdj >= (x.m.area === 'Pärnu' ? P.megaSTParnu : P.megaST)) res.push({ x, strategy: 'Lühiajaline üür', main: `risk. korr. netotootlus ${(x.riskAdj * 100).toFixed(1).replace('.', ',')}%`, key: x.riskAdj });
   for (const x of ev.flip) if (fresh(x) && x.ok && confOK(x) && x.m.net >= P.megaFlipProfit && x.m.pct >= P.megaFlipPct) res.push({ x, strategy: 'Flip', main: `puhaskasum ${Math.round(x.m.net).toLocaleString('et-EE')} €`, key: x.m.net / 100000 });
   for (const x of ev.direct) if (fresh(x) && x.ok && x.conf === 'kõrge' && x.disc >= P.megaDirectDisc && URGENT.test(`${x.title} ${x.note}`)) res.push({ x, strategy: 'Otse edasimüük', main: `${(x.disc * 100).toFixed(0)}% alla turuväärtuse, puhaskasum ${Math.round(x.m.net).toLocaleString('et-EE')} €`, key: x.disc });
   return res.sort((a, b) => b.key - a.key);
@@ -320,7 +320,7 @@ if (require.main === module) {
   const mega = megaDeals(ev);
   console.log(`müük (toor) ${rawSale.length}, unikaalne ${saleAll.length}, pärast puhastust ${clean.length}, välja ${excluded.length}; üür ${rentAll.length}; hind <=${P.maxPrice}: LT ${ev.lt.length}, ST ${ev.st.length}, flip ${ev.flip.length} (ok ${rankFlip(ev.flip).length}), edasimüük ${ev.direct.length} (ok ${rankDirect(ev.direct).length}); mega ${mega.length}`);
   const top = (arr, f) => arr.filter(confOK).slice(0, 3).forEach((x, i) => console.log(`  ${i + 1}) ${f(x)} | ${x.address.split(',').slice(0, 3).join(',')} | ${x.ask}€ (pakkumine ${x.bid}) ${x.area}m² | ${x.conf} | ${x.url}`));
-  console.log('LT'); top(rankLT(ev.lt), (x) => `netoY ${(x.m.netY * 100).toFixed(1)}% risk ${(x.riskAdj * 100).toFixed(1)}%`);
+  console.log('LT'); top(rankLT(ev.lt), (x) => `netoY ${(x.m.netY * 100).toFixed(1)}% risk ${(x.riskAdj * 100).toFixed(1).replace('.', ',')}%`);
   console.log('ST'); top(rankLT(ev.st), (x) => `netoY ${(x.m.netY * 100).toFixed(1)}% risk ${(x.riskAdj * 100).toFixed(1)}% ADR ${Math.round(x.m.adr)}`);
   console.log('FLIP'); top(rankFlip(ev.flip), (x) => `neto ${Math.round(x.m.net)}€ ${(x.m.pct * 100).toFixed(0)}% risk ${Math.round(x.adj || x.m.adj)}€`);
   console.log('DIRECT'); top(rankDirect(ev.direct), (x) => `alla turu ${(x.disc * 100).toFixed(0)}% neto ${Math.round(x.m.net)}€`);
