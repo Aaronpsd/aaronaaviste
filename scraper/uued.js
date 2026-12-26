@@ -12,7 +12,8 @@ const pc = (v, d = 1) => (v * 100).toFixed(d).replace('.', ',') + '%';
 const nm = (v, d = 1) => String(+v.toFixed(d)).replace('.', ',');
 const LOC = /(^|[\s,.(])(küla|külas|alevik\w*)(?=[\s,.!)]|$)|autosõitu|km kaugusel|maakodu/i;
 const locOK = (x) => !LOC.test(`${x.title} ${x.note}`) || LOC.test(x.address);
-const MAXAGE = 2;
+const MAXAGE = +process.env.UUED_MAXAGE || 2; // UUED_MAXAGE=365 -> top 5 kogu turult
+const OUTFILE = process.env.UUED_OUT || 'uued_email.txt';
 const isNew = (x) => x.ageDays <= MAXAGE;
 const ev = T.evaluate();
 const ok = (x) => isNew(x) && T.confOK(x) && locOK(x);
@@ -44,8 +45,10 @@ for (const c of cands) {
   if (top.length === 5) break;
 }
 const nNew = T.clean.filter((y) => T.ageDays(y) <= MAXAGE).length;
-const L = [`Uute kuulutuste pärlid: top ${top.length} (${nNew} uut kuulutust)`, ''];
-L.push(`Uued kuulutused = kv.ee kuulutuse ID põhjal viimase ${MAXAGE} päeva jooksul lisandunud (ID põhjal hinnatud vanus võib päris vanusest väiksem olla). Täna analüüsiti ${T.clean.length} objekti, neist uusi ${nNew}. Järjestus: skoor = näitaja jagatud mega-lävendiga (pikaajaline üür 3,5% risk. korr. netotootlus, remonti vajav 3,0%, lühiajaline 10%, flip 25 000 € puhaskasumit, otse edasimüük 30% alla turu); skoor 1,00× või rohkem tähendab mega diili. Võrdlushinnad on kv.ee PAKUTAVAD hinnad, mitte tehinguhinnad.`, '');
+const ALL = MAXAGE > 30;
+const L = [ALL ? `Top ${top.length} diili üle Eesti (kõik kv.ee kuulutused, ${T.clean.length} hinnatud objekti)` : `Uute kuulutuste pärlid: top ${top.length} (${nNew} uut kuulutust)`, ''];
+if (ALL) L.push(`Hinnatud kõik kv.ee kuulutused (${T.clean.length} objekti, vanad ja uued), mitte ainult uued. Järjestus: skoor = näitaja jagatud mega-lävendiga (pikaajaline üür 3,5% risk. korr. netotootlus, remonti vajav 3,0%, lühiajaline 10%, flip 25 000 € puhaskasumit, otse edasimüük 30% alla turu); igast objektist on näidatud ainult parim strateegia.`);
+else L.push(`Uued kuulutused = kv.ee kuulutuse ID põhjal viimase ${MAXAGE} päeva jooksul lisandunud (ID põhjal hinnatud vanus võib päris vanusest väiksem olla). Täna analüüsiti ${T.clean.length} objekti, neist uusi ${nNew}. Järjestus: skoor = näitaja jagatud mega-lävendiga (pikaajaline üür 3,5% risk. korr. netotootlus, remonti vajav 3,0%, lühiajaline 10%, flip 25 000 € puhaskasumit, otse edasimüük 30% alla turu); skoor 1,00× või rohkem tähendab mega diili. Võrdlushinnad on kv.ee PAKUTAVAD hinnad, mitte tehinguhinnad.`, '');
 if (!top.length) L.push('Täna ei leidunud uute hulgas ühtegi sobivat objekti.');
 top.forEach((c, i) => {
   const x = c.x;
@@ -60,5 +63,5 @@ top.forEach((c, i) => {
   L.push(`   Seisukord/risk: ${[...T.extras(x), x.cond === 'N' ? 'kuulutuse järgi vajab remonti' : null, x.district === 'Kesklinn' ? 'kv.ee Kesklinna alla kuulub ka Kitseküla jm, kontrolli täpset asumit ja võrdlusi käsitsi' : null, x.area < 25 ? 'väike pind (' + nm(x.area) + ' m²)' : null].filter(Boolean).join('; ') || 'kuulutuses märkimisväärseid riskilippe pole'}; usaldusväärsus ${x.conf}. Kontrolli enne helistamist: KÜ põhikiri, remondifond, laenud, üürilepingud, kütteviis.`);
   L.push('');
 });
-fs.writeFileSync(path.join(__dirname, '..', 'data', 'uued_email.txt'), L.join('\n'));
+fs.writeFileSync(path.join(__dirname, '..', 'data', OUTFILE), L.join('\n'));
 console.log(L.join('\n'));
