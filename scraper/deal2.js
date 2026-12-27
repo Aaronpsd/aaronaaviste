@@ -107,7 +107,7 @@ function assess(x, relaxed = false) {
   if (x.price > cap) { out.fails.push(`hind üle ${eur(cap)}`); return out; }
   const fl = floors(x);
   if (fl && fl.f === fl.of) out.fails.push('viimane korrus');
-  if (fl && fl.f <= 1 && fl.of >= 3 && !/\b(eraldi\s+sissep|esimese\s+korruse\s+korter\s+k[oõ]rge)/i.test(text(x))) out.fails.push('viimane korrus'.replace('viimane korrus', 'esimene korrus kõrgemas majas (võimalik soklikorrus)'));
+  if (fl && fl.f <= 0) out.fails.push('0. korrus / soklikorrus');
   if (!fl) out.warn.push('korrus teadmata, kontrolli');
   const rh = riskHits(x); if (rh.length) out.risk = rh;
   const sc = saleComps(x, [cls(x)]);
@@ -254,7 +254,7 @@ function markSent() {
 // ===================== TOP 10 + TOP 10 (Tallinn) =====================
 function top() {
   const { all } = run();
-  const ok = all.filter((a) => a.reg === 'tallinn' && a.sc && a.sc.perM2 && !a.fails.some((f) => f.startsWith('hind üle') || f === 'viimane korrus' || f.startsWith('esimene korrus')) && !a.risk);
+  const ok = all.filter((a) => a.reg === 'tallinn' && a.sc && a.sc.perM2 && !a.fails.some((f) => f.startsWith('hind üle') || f === 'viimane korrus') && !a.risk);
   const pick = (list, n) => { const out = []; for (const a of list) { const k = kaavee(a.x.id); if (k && k.status && k.status !== 'ACTIVE') continue; a.kaavee = k; out.push(a); if (out.length === n) break; } return out; };
   const lt = pick(ok.filter((a) => a.lt).sort((p, q) => q.lt.net - p.lt.net), 10);
   const fl = pick(ok.filter((a) => a.flip && a.flip.arv / a.x.price <= 2.2).sort((p, q) => q.flip.profit - p.flip.profit), 10);
@@ -275,7 +275,7 @@ function valik() {
   const shown = [];
   const pickN = (list, n) => { const out = []; for (const a of list) { if (shown.some((o) => o.x.id !== a.x.id && bkey(o.x) === bkey(a.x) && Math.abs(o.x.area / a.x.area - 1) < 0.05)) continue; if (out.some((o) => bkey(o.x) === bkey(a.x) && Math.abs(o.x.area / a.x.area - 1) < 0.05)) continue; if (!kOK(a)) continue; out.push(a); shown.push(a); if (out.length === n) break; } return out; };
   const pool = T.clean.filter((x) => region(x)).map((x) => assess(x, true));
-  const clean = (a) => !a.fails.some((f) => f.startsWith('hind üle') || f === 'viimane korrus' || f.startsWith('esimene korrus')) && !a.risk;
+  const clean = (a) => !a.fails.some((f) => f.startsWith('hind üle') || f === 'viimane korrus') && !a.risk;
   const jo = pickN(pool.filter((a) => a.reg === 'johvi' && clean(a) && a.lt).sort((p, q) => q.lt.net - p.lt.net), 5);
   const flips = pickN(pool.filter((a) => a.reg === 'tallinn' && clean(a) && a.x.cond === 'N' && a.flip && a.flip.profit > 0 && a.flip.arv / a.x.price <= 2.2).sort((p, q) => q.flip.profit - p.flip.profit), 5);
   const tl = pickN(pool.filter((a) => a.reg === 'tallinn' && clean(a) && a.lt && a.sc && a.sc.perM2).sort((p, q) => q.lt.net - p.lt.net), 10);
