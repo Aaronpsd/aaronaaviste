@@ -30,8 +30,8 @@ const P = { ...BASE };
 
 // ===================== ANDMED =====================
 const read = (f, d) => (fs.existsSync(path.join(D, f)) ? JSON.parse(fs.readFileSync(path.join(D, f), 'utf8')) : d);
-const rawSale = [...read('kv_sale.json', []), ...read('kv_sale_harju.json', [])];
-const rawRent = read('kv_rent.json', []);
+const rawSale = [...read('kv_sale.json', []), ...read('kv_sale_harju.json', []), ...read('city24_sale.json', [])];
+const rawRent = (() => { const seen = new Set(); return [...read('kv_rent.json', []), ...read('city24_rent.json', [])].filter((x) => { const k = `${String(x.address).split(',')[0].toLowerCase()}|${Math.round(x.area)}|${x.price}`; if (seen.has(k)) return false; seen.add(k); return true; }); })();
 const booking = read('booking_adr.json', {});
 
 const parts = (a) => String(a || '').split(',').map((s) => s.trim()).filter(Boolean);
@@ -76,8 +76,8 @@ for (const x of rawSale) {
 const saleAll = [...sale.values()];
 const ROOMRENT = /lukustatav|jagatud köök|ühiskasutuses|\btuba\s+\d+\s*m|tuba üürile|väike tuba|toakaaslane|diivan.{0,40}voodi|\d\s*tuba\s.{0,30}\d-toalis|kommunaalkulud jagatakse|klappvoodi|twin studio/i; // toaüürid ei ole korteri üüri võrdlus
 const rentAll = rawRent.map((x) => ({ ...x, ...geo(x.address) })).filter((x) => x.price > 80 && x.price < 4000 && x.area > 10 && !ROOMRENT.test(`${x.title} ${x.note}`));
-const maxId = Math.max(...saleAll.map((x) => +x.id));
-const ageDays = (x) => Math.round((maxId - +x.id) / 500);
+const maxId = Math.max(...saleAll.filter((x) => x.src !== 'city24').map((x) => +x.id));
+const ageDays = (x) => (x.src === 'city24' ? Math.max(0, Math.round((Date.now() - Date.parse(x.published || 0)) / 86400000)) : Math.round((maxId - +x.id) / 500));
 
 // ===================== PUHASTUS =====================
 const FLAGS = [
@@ -105,7 +105,7 @@ for (const x of saleAll) {
   if (reason) { x.excl = reason; excluded.push(x); continue; }
   const key = `${parts(x.address)[0].toLowerCase().replace(/\s+/g, ' ')}|${x.district}|${Math.round(x.area)}|${x.floor}`;
   const prev = dedup.get(key);
-  if (!prev || +x.id > +prev.id) dedup.set(key, x);
+  if (!prev || (prev.src === 'city24' && x.src !== 'city24') || (prev.src === x.src && +x.id > +prev.id)) dedup.set(key, x);
 }
 const clean = [...dedup.values()];
 clean.forEach((x) => { x.village = isVillage(x); });

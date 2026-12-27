@@ -10,6 +10,9 @@ git pull --ff-only origin "$BR"
 npx playwright install chromium
 REFRESH_LOCAL=1 node scraper/refresh.js | tee /tmp/refresh_local.log
 grep -q '^valmis' /tmp/refresh_local.log
+# city24 (avalik JSON-API, sama arvuti); kui blokk/viga, jätame vahele ja kv.ee andmed lähevad ikka gitti
+node scraper/city24.js || echo "city24 jäi vahele (BLOKK/VIGA), kv.ee andmed lähevad ikka edasi"
+[ -f data/city24_sale.json ] && git add -f data/city24_sale.json data/city24_rent.json data/city24_state.json || true
 git add -f data/kv_sale.json data/kv_rent.json data/kv_sale_harju.json data/refresh_state.json
 git commit -m "Kohalik kv.ee andmete uuendus $(date +%F)" || true
 git push origin "$BR"
