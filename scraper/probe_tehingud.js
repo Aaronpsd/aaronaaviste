@@ -3,7 +3,7 @@
 // et saaks kirjutada parseri. Tavalised päringud, ei mingit vältimist; 403/Cloudflare -> "BLOKK" ja lõpp.
 const fs = require('fs'); const path = require('path');
 const OUT = path.join(__dirname, '..', 'data', 'probe'); fs.mkdirSync(OUT, { recursive: true });
-const URLS = ['https://www.maaamet.ee/kinnisvara/htraru/', 'https://www.maaamet.ee/kinnisvara/htraru/FilterUI.aspx', 'https://avaandmed.eesti.ee/datasets?q=kinnisvara%20tehingud', 'https://www.maaamet.ee/et/kinnisvara-ja-hindamine/kinnisvara-hinnastatistika', 'https://sisu.ee/'];
+const URLS = ['https://www.maaamet.ee/maakataster-ja-maa-hindamine/kinnisvaratehingud/kinnisvaratehingute-statistika', 'https://www.maaamet.ee/maakataster-ja-maa-hindamine/kinnisvaratehingud', 'https://www.maaamet.ee/kinnisvara/htraru/FilterUI.aspx', 'https://avaandmed.eesti.ee/'];
 (async () => {
   const res = [];
   for (const u of URLS) {
