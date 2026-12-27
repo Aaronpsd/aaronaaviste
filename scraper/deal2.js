@@ -50,6 +50,7 @@ const RISKS = [
   ['maamaja/küla', /maamaj\w*|maakodu|autosõitu|\bküla(s)?\b/i, null],
   ['ahiküte', /ahi-?k[üu]t|ahjuk[üu]t|ahjuga|puuk[üu]t|kaminak[üu]t|\bahi\b/i, null],
   ['puudub iseseisev liitumine', /puudub\s+iseseisev|iseseisev\w*\s+liitumi\w*\s+puudub|ei\s+ole\s+iseseisv/i, null],
+  ['mitu eluruumi/mitte-korter', /kaks\s+(sisustatud\s+)?\w*\s*eluruumi|eraldi\s+sissepääsuga\s+soodne\s+pind|äripind|büroopind|ärikorter/i, null],
   ['avariiline/niiskus', /avariiline|avarii|lagunenud|laguneb|varisemis|hallitus|niiskuskahjust|veekahjust|lekkiv/i, null],
   ['seadustamata ümberehitus', /seadustamata|kooskõlastamata|ebaseaduslik|legaliseer|ümberehitus(?!ta)/i, /ümberehitus(ed)?\s+(on\s+)?seadustatud|seadustatud/i],
 ];
@@ -194,8 +195,9 @@ function preview() {
 // ===================== PÄEVANE KIRI =====================
 function daily() {
   const { pass, cands } = run(); const sent = readSent();
-  const fresh = [];
+  const fresh = []; const skippedC24 = [];
   for (const a of pass) {
+    if (a.x.src === 'city24') { skippedC24.push(a); continue; } // city24 aktiivsust ei saa pilvest kontrollida (Kaavee on ainult kv.ee jaoks)
     const prev = sent.get(a.x.id);
     if (prev !== undefined && !(a.x.price < prev)) continue; // sama korter uuesti ainult kui hind on langenud
     const k = kaavee(a.x.id);
@@ -204,6 +206,7 @@ function daily() {
     if (fresh.some((o) => bk(o.x) === bk(a.x) && floors(o.x) && floors(a.x) && floors(o.x).f === floors(a.x).f && Math.abs(o.x.area / a.x.area - 1) < 0.05)) { console.log(`Välja jäetud (tõenäoline duplikaat): ${a.x.address}`); continue; }
     a.kaavee = k; fresh.push(a); if (fresh.length === 5) break;
   }
+  if (skippedC24.length) console.log(`city24 kandidaate (ei saadeta, aktiivsust ei saa kontrollida): ${skippedC24.length}: ` + skippedC24.slice(0, 5).map((a) => a.x.address.split(',')[0]).join('; '));
   if (!fresh.length) { console.log(`Mega diile ei ole. Analüüsitud ${cands.length} Tallinna/Jõhvi kuulutust, reeglid läbis ${pass.length} (neist kõik varem saadetud või mitteaktiivsed).`); return; }
   const f = fresh[0];
   const subject = `Mega diil: ${f.x.address.split(',').slice(0, 2).join(',')} – ${eur(f.x.price)}, ${pc(f.disc, 0)} alla turu${fresh.length > 1 ? ` (+${fresh.length - 1} veel)` : ''}`;

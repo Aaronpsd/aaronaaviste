@@ -30,7 +30,7 @@ const P = { ...BASE };
 
 // ===================== ANDMED =====================
 const read = (f, d) => (fs.existsSync(path.join(D, f)) ? JSON.parse(fs.readFileSync(path.join(D, f), 'utf8')) : d);
-const rawSale = [...read('kv_sale.json', []), ...read('kv_sale_harju.json', []), ...read('city24_sale.json', [])];
+const rawSale = [...read('kv_sale.json', []), ...read('kv_sale_harju.json', []), ...read('city24_sale.json', []).filter((x) => Date.now() - Date.parse(x.published || 0) < 120 * 86400000)];
 const rawRent = (() => { const seen = new Set(); return [...read('kv_rent.json', []), ...read('city24_rent.json', [])].filter((x) => { const k = `${String(x.address).split(',')[0].toLowerCase()}|${Math.round(x.area)}|${x.price}`; if (seen.has(k)) return false; seen.add(k); return true; }); })();
 const booking = read('booking_adr.json', {});
 
