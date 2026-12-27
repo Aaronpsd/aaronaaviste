@@ -212,6 +212,11 @@ function daily() {
   const subject = `Mega diil: ${f.x.address.split(',').slice(0, 2).join(',')} – ${eur(f.x.price)}, ${pc(f.disc, 0)} alla turu${fresh.length > 1 ? ` (+${fresh.length - 1} veel)` : ''}`;
   const L = [];
   fresh.forEach((a, i) => L.push(...block(a, i + 1)));
+  const c24 = skippedC24.filter((a) => !readSent().has(a.x.id)).slice(0, 3);
+  if (c24.length) {
+    L.push('=== CITY24 KANDIDAADID: AKTIIVSUST EI SAANUD KONTROLLIDA (kontrolli ise city24 lehelt, kas kuulutus on aktiivne; kv.ee staatust (Kaavee) city24 jaoks ei ole; kuulutuse täistekst puudub, seega tekstiriske (KÜ laen, üürnik) on kontrollitud ainult pealkirja ja atribuutide järgi) ===', '');
+    c24.forEach((a, i) => L.push(...block(a, 'C' + (i + 1))));
+  }
   L.push(`Reeglid: Tallinn (küsihind kuni 130 000 €) või Jõhvi (kuni 15 000 €); küsihinna €/m² vähemalt 20% alla võrreldavate mediaani; pole viimane korrus; üüritootlus vähemalt 5% (Tallinn) / 10% (Jõhvi) või flipi puhaskasum vähemalt 15 000 € (ainult Tallinn). Arvutused on küsihinnaga. Täna analüüsiti ${cands.length} Tallinna/Jõhvi kuulutust.`);
   fs.writeFileSync(path.join(D, 'mega_email.txt'), `${subject}\n\n${L.join('\n')}`);
   fs.writeFileSync(path.join(D, 'mega_ids.json'), JSON.stringify(fresh.map((a) => ({ id: a.x.id, ask: a.x.price, strategy: (a.lt && a.lt.ok ? 'LT' : 'Flip') }))));
