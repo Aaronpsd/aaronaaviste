@@ -230,7 +230,7 @@ function daily() {
 function block(a, n) {
   const x = a.x; const fl = floors(x); const L = [];
   L.push(`${x.url}`);
-  L.push(`${n}. ${x.address.split(',').slice(0, 3).join(',')}`);
+  L.push(`${n}. ${String(x.address).split(',')[0].trim()}, ${x.district}${x.district !== x.city ? ', ' + x.city : ''}`);
   L.push(`   Küsihind ${eur(x.price)}, ${nm(x.area)} m², ${eur(a.perM2)}/m², ${x.rooms} tuba, korrus ${fl ? fl.f + '/' + fl.of : 'teadmata (kontrolli)'}, seisukord: ${condLabel(x)}${x.year ? ', ehitusaasta ' + x.year : ''}${btype(x) ? ', ' + btype(x) + 'maja' : ''}`);
   L.push(`   Piirkonna mediaan ${eur(a.sc.perM2)}/m² (${a.sc.n} võrdlust: ${a.sc.level}, sama tubade arv, pind ±25%, sama seisukorraklass); küsihind on ${pc(a.disc, 0)} alla mediaani. Võrdluste odavaim ${eur(a.sc.min)}/m², alumine veerand ${eur(a.sc.p25)}/m² (${a.perM2 <= a.sc.min ? 'küsihind on odavam kui kõik võrdlused' : a.perM2 <= a.sc.p25 ? 'küsihind on alumises veerandis' : 'küsihind on alumisest veerandist kõrgem, soodsus on pigem mediaani-põhine'}). Usaldusväärsus: ${a.sc.conf}.`);
   if (a.lt && a.lt.ok) L.push(`   Pikaajaline üür: üür ${eur(a.lt.rent)}/kuus (${a.lt.rentN} üürikuulutuse mediaan, ${a.lt.rentLevel}); aastaüür ${eur(a.lt.gross)} (${R.vacancyMonths} kuu vakants) miinus kulud ${eur(a.lt.ku + R.insurance + R.landTax + a.lt.upkeep)} (KÜ ${eur(a.lt.ku)}, kindlustus ${eur(R.insurance)}, maamaks ${eur(R.landTax)} eeldus, jooksev remont 1% ostuhinnast ${eur(a.lt.upkeep)}) = ${eur(a.lt.noi)}; investeering ${eur(a.lt.invest)} (ostuhind + 1,5% ostukulud${a.lt.reno ? ' + remont ' + eur(a.lt.reno) : ''}); netotootlus ${pc(a.lt.net)} (lävend ${pc(R[a.reg].minNet, 0)}).`);
@@ -240,7 +240,8 @@ function block(a, n) {
   if (a.bid) L.push(`   Kauplemisvaruga (info, ei loe lävendisse): ostuhind ~${eur(a.bid)} (−${pc(a.neg, 0)}).`);
   const maxes = [x.price]; if (a.lt && a.lt.ok) maxes.push(a.lt.maxPrice); if (a.flip && a.flip.ok) maxes.push(a.flip.maxPrice);
   const maxP = Math.min(x.price, Math.max(...maxes.slice(1)));
-  L.push(`   Maksimaalne pakkumine: ${eur(maxP)} (hind, mille juures strateegia lävend veel täitub; mitte üle küsihinna).`);
+  const maxOk = Number.isFinite(maxP) && maxP > 0;
+  if (maxOk) L.push(`   Maksimaalne pakkumine: ${eur(maxP)} (hind, mille juures strateegia lävend veel täitub; mitte üle küsihinna).`);
   L.push(`   Miks võib olla odav: ${[a.warn.length ? a.warn.join('; ') : null, 'põhjus ei selgu kuulutuse tekstist (vaata läbi: KÜ laen, plaanitud remont, üürnik, hoone seisukord)'].filter(Boolean).join('; ')}.`);
   L.push('   Küsimused müüjale: 1) Kui suured on KÜ igakuised kulud ja kas ühistul on laenu või plaanitud remonti? 2) Miks korterit müüakse ja kui kaua on see turul olnud, kas hinda on kokku lepitud? 3) Kas korter on tühi või elab seal üürnik, ja millal saab tutvuda?');
   L.push('');
@@ -301,7 +302,37 @@ function valik() {
   console.log(L.join('\n'));
 }
 
-if (process.argv.includes('--valik')) valik();
+// ===================== --ids: valitud kuulutused täisplokina (lävendid ei pea täituma; igal real on märgitud, mis täitub) =====================
+function idsMode(list) {
+  const out = [];
+  for (const id of list) {
+    const x = T.clean.find((y) => String(y.id) === String(id));
+    if (!x) { console.log(`Pole andmetes: ${id}`); continue; }
+    const a = assess(x, true); const k = kaavee(x.id);
+    if (k && k.status && k.status !== 'ACTIVE') { console.log(`Välja jäetud: ${x.address}: Kaavee staatus ${k.status}`); continue; }
+    a.kaavee = k; if (a.lt) a.lt = { ...a.lt, ok: true }; if (a.flip) a.flip = { ...a.flip, ok: true }; out.push(a);
+  }
+  const L = [];
+  const rank0 = null;
+  out.sort((p, q) => ((q.disc !== null && q.disc >= R.minDisc && !q.fails.length ? 10 : 0) + Math.min(1.5, Math.max(q.lt ? q.lt.net / R[q.reg].minNet : 0, q.flip ? q.flip.profit / R.flipMinProfit : 0))) - ((p.disc !== null && p.disc >= R.minDisc && !p.fails.length ? 10 : 0) + Math.min(1.5, Math.max(p.lt ? p.lt.net / R[p.reg].minNet : 0, p.flip ? p.flip.profit / R.flipMinProfit : 0))));
+  out.forEach((a, i) => {
+    L.push(...block(a, i + 1));
+    const ok = []; const no = [];
+    if (a.lt) (a.lt.net >= R[a.reg].minNet ? ok : no).push(`pikaajaline üür ${pc(a.lt.net)} (lävend ${pc(R[a.reg].minNet, 0)})`);
+    if (a.flip) (a.flip.profit >= R.flipMinProfit ? ok : no).push(`flip ${eur(a.flip.profit)} (lävend 15 000 €)`);
+    L.push(`   Lävendite seis: ${ok.length ? 'täidab ' + ok.join('; ') : 'ükski strateegia ei täida lävendit'}${no.length ? '; ei täida ' + no.join('; ') : ''}; soodsus ${a.disc === null ? 'teadmata' : pc(a.disc, 0)} (nõue 20%).${a.warn.length ? ' Märkused: ' + a.warn.join('; ') + '.' : ''}`, '');
+  });
+  const rank = (a) => { const f = (a.disc !== null && a.disc >= R.minDisc && !a.fails.length) ? 1 : 0; const lt = a.lt ? a.lt.net / R[a.reg].minNet : 0; const fl = a.flip ? a.flip.profit / R.flipMinProfit : 0; return f * 10 + Math.min(1, a.disc === null ? 0 : a.disc / R.minDisc) + Math.min(1.5, Math.max(lt, fl)); };
+  out.sort((p, q) => rank(q) - rank(p));
+  const full = out.filter((a) => a.disc !== null && a.disc >= R.minDisc && ((a.lt && a.lt.net >= R[a.reg].minNet) || (a.flip && a.flip.profit >= R.flipMinProfit)) && !a.fails.length).length;
+  const isFull = (a) => a.disc !== null && a.disc >= R.minDisc && !a.fails.length && ((a.lt && a.lt.net >= R[a.reg].minNet) || (a.flip && a.flip.profit >= R.flipMinProfit)); const nm1 = (a) => a.x.address.split(',')[0]; const subject = `Parimad praegu: ${full} täidab kõik reeglid (${out.filter(isFull).map(nm1).join(', ') || '–'}), ${out.length - full} ei täida ühte või mitut lävendit (${out.filter((a) => !isFull(a)).map(nm1).join(', ')})`;
+  const head = [`Käsitsi valitud parimad praegused kv.ee kuulutused (Kaavee staatus ACTIVE, hinnad kv.ee järgi, arvutused küsihinnaga). Kuulutuste täisteksti ei ole käsitsi läbi loetud (osa on kv.ee otsingulehel lühendatud), seega KÜ laenu, plaanitud remonti ja üürnikku ei ole kinnitatud: kontrolli kuulutus enne helistamist. Täielikult täidab sinu reeglid (soodsus vähemalt 20%, üüritootlus vähemalt 5% või flip vähemalt 15 000 €, pole viimane korrus) ${full} objekti; ülejäänud ei täida ühte või mitut lävendit (soodsus või üüritootlus on alla nõude) ja see on iga objekti juures eraldi kirjas ("Lävendite seis"); järjestus on kõige reeglitele lähedasemast alates.`, ''];
+  fs.writeFileSync(path.join(D, 'ids_email.txt'), `${subject}\n\n${[...head, ...L].join('\n')}`);
+  console.log(`ids_email.txt: ${out.length} objekti`);
+}
+
+if (process.argv.includes('--ids')) idsMode((process.argv[process.argv.indexOf('--ids') + 1] || '').split(','));
+else if (process.argv.includes('--valik')) valik();
 else if (process.argv.includes('--top')) top();
 else if (process.argv.includes('--preview')) preview();
 else if (process.argv.includes('--daily')) daily();
