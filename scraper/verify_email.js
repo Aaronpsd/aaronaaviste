@@ -29,6 +29,7 @@ function readJson(f) { try { return JSON.parse(fs.readFileSync(path.join(root, '
 const rows = [...readJson('kv_sale.json'), ...readJson('kv_sale_harju.json'), ...readJson('kv_rent.json'), ...readJson('kv_land.json')];
 const byId = new Map();
 for (const r of rows) if (r && r.id) byId.set(String(r.id), r);
+for (const r of [...readJson('city24_sale.json'), ...readJson('city24_rent.json')]) { const m = r && r.url && r.url.match(/\/(\d{6,8})\/?$/); if (m) byId.set(m[1], r); }
 const idOf = (u) => { const m = u.match(/(\d{6,8})(?:\.html)?\/?$/); return m ? m[1] : null; };
 
 // --- üldkontrollid
@@ -42,7 +43,7 @@ if (/parandus|vabandust|eelmine(?:s)? kiri|eelmises kirjas/i.test(draft)) fail('
 // --- lingid peavad olema olemas ja kuuluma andmetesse
 const urls = [...new Set((draft.match(/https?:\/\/[^\s)]+/g) || []).map((u) => u.replace(/[.,;]+$/, '')))];
 for (const u of urls) {
-  if (!/^https:\/\/www\.kv\.ee\//.test(u)) { fail(`Võõras link: ${u}`); continue; }
+  if (!/^https:\/\/www\.(kv\.ee|city24\.ee)\//.test(u)) { fail(`Võõras link: ${u}`); continue; }
   const id = idOf(u);
   if (!id) { fail(`Lingist ei leia kuulutuse id-d: ${u}`); continue; }
   const r = byId.get(id);
