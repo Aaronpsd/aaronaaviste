@@ -69,10 +69,14 @@ const RENT = T.rentAll;
 function saleComps(x, want) { // want: seisukorraklassid, nt ['N'] või ['R']
   const base = SALE.filter((y) => y.id !== x.id && want.includes(cls(y)) && y.rooms === x.rooms && Math.abs(y.area - x.area) / x.area <= R.areaTol
     && (!btype(x) || !btype(y) || btype(x) === btype(y)) && (era(x.year) === null || era(y.year) === null || era(x.year) === era(y.year)));
-  const tiers = [{ level: 'asum', conf: 'normaalne', pool: base.filter((y) => y.city === x.city && y.district === x.district) }];
-  if (x.city === 'Tallinn') { const sd = similarDistricts(x); tiers.push({ level: 'sarnased asumid (' + [...sd].join(', ') + ')', conf: 'madalam', pool: base.filter((y) => y.city === 'Tallinn' && sd.has(y.district)) }); }
-  else tiers.push({ level: 'Ida-Virumaa linnad', conf: 'madalam', pool: base.filter((y) => IDA.test(y.city)) });
-  for (const t of tiers) if (t.pool.length >= R.minComps) return { n: t.pool.length, level: t.level, conf: t.conf, perM2: med(t.pool.map((y) => y.price / y.area)), comps: t.pool };
+  const dd = (arr) => { const seen = new Set(); return arr.filter((y) => { const k = `${String(y.address).split(',')[0].toLowerCase().replace(/\b(tn|mnt|tee|pst|puiestee)\b\.?/g, '').replace(/[^a-zõäöüš0-9]+/g, ' ').trim()}|${y.district}|${Math.round(y.area)}|${(floors(y) || {}).f}`; if (seen.has(k)) return false; seen.add(k); return true; }); };
+  const sub = (y) => { const p = String(y.address).split(',').map((z) => z.trim()); return p.length >= 4 && p[1] !== y.district && p[1] !== y.city ? p[1].toLowerCase() : null; };
+  const tiers = [];
+  if (sub(x)) tiers.push({ level: `alamasum (${sub(x)})`, conf: 'normaalne', pool: dd(base.filter((y) => y.city === x.city && y.district === x.district && sub(y) === sub(x))) });
+  tiers.push({ level: 'asum', conf: 'normaalne', pool: dd(base.filter((y) => y.city === x.city && y.district === x.district)) });
+  if (x.city === 'Tallinn') { const sd = similarDistricts(x); tiers.push({ level: 'sarnased asumid (' + [...sd].join(', ') + ')', conf: 'madalam', pool: dd(base.filter((y) => y.city === 'Tallinn' && sd.has(y.district))) }); }
+  else tiers.push({ level: 'Ida-Virumaa linnad', conf: 'madalam', pool: dd(base.filter((y) => IDA.test(y.city))) });
+  for (const t of tiers) if (t.pool.length >= R.minComps) { const v = t.pool.map((y) => y.price / y.area).sort((p, q) => p - q); return { n: t.pool.length, level: t.level, conf: t.conf, perM2: med(v), min: v[0], p25: v[Math.floor((v.length - 1) * 0.25)], comps: t.pool }; }
   return { n: tiers[tiers.length - 1].pool.length, level: null, conf: null, perM2: null, comps: [] };
 }
 function rentComps(x, minN = R.minComps) {
@@ -114,7 +118,7 @@ function assess(x, relaxed = false) {
   out.sc = sc;
   out.perM2 = x.price / x.area;
   if (!sc.perM2) { if (!relaxed) { out.fails.push(`võrdlusi alla ${R.minComps} (leitud ${sc.n})`); return out; } out.disc = null; out.warn.push(`müügivõrdlusi alla ${R.minComps} (leitud ${sc.n}), soodsust ei saa hinnata`); }
-  else { out.disc = 1 - out.perM2 / sc.perM2; if (out.disc < R.minDisc && !relaxed) out.fails.push(`soodsus ${pc(out.disc, 0)} < 20%`); if (sc.conf === 'madalam') out.warn.push('usaldusväärsus madalam: võrdlused laiemast piirkonnast'); }
+  else { out.disc = 1 - out.perM2 / sc.perM2; if (out.disc < R.minDisc && !relaxed) out.fails.push(`soodsus ${pc(out.disc, 0)} < 20%`); if (sc.conf === 'madalam') out.warn.push('usaldusväärsus madalam: võrdlused laiemast piirkonnast'); if (out.disc > 0.35) out.warn.push('soodsus üle 35%: tõenäoline andmeviga või halb võrdlus, kontrolli enne helistamist'); }
   // A) pikaajaline üür
   const rc = rentComps(x, relaxed ? 3 : R.minComps);
   if (rc && relaxed && rc.n < R.minComps) out.warn.push(`üürivõrdlusi vähe (${rc.n}), usaldusväärsus madalam`);
@@ -144,7 +148,7 @@ function readSent() {
   return m;
 }
 function kaavee(id) { try { return JSON.parse(execFileSync('curl', ['-s', '-m', '30', `https://api.flodur.ee/kaavee/v1/deal/KV/${id}`], { encoding: 'utf8' })); } catch (e) { return null; } }
-const score = (a) => Math.max(a.lt && a.lt.ok ? a.lt.net / R[a.reg].minNet : 0, a.flip && a.flip.ok ? a.flip.profit / R.flipMinProfit : 0) * (1 + a.disc);
+const score = (a) => Math.max(a.lt && a.lt.ok ? a.lt.net / R[a.reg].minNet : 0, a.flip && a.flip.ok ? a.flip.profit / R.flipMinProfit : 0) * (1 + Math.min(a.disc, 0.35));
 
 function run() {
   const cands = T.clean.filter((x) => region(x));
@@ -228,11 +232,11 @@ function block(a, n) {
   L.push(`${x.url}`);
   L.push(`${n}. ${x.address.split(',').slice(0, 3).join(',')}`);
   L.push(`   Küsihind ${eur(x.price)}, ${nm(x.area)} m², ${eur(a.perM2)}/m², ${x.rooms} tuba, korrus ${fl ? fl.f + '/' + fl.of : 'teadmata (kontrolli)'}, seisukord: ${condLabel(x)}${x.year ? ', ehitusaasta ' + x.year : ''}${btype(x) ? ', ' + btype(x) + 'maja' : ''}`);
-  L.push(`   Piirkonna mediaan ${eur(a.sc.perM2)}/m² (${a.sc.n} võrdlust: ${a.sc.level}, sama tubade arv, pind ±25%, sama seisukorraklass); küsihind on ${pc(a.disc, 0)} alla mediaani. Usaldusväärsus: ${a.sc.conf}.`);
+  L.push(`   Piirkonna mediaan ${eur(a.sc.perM2)}/m² (${a.sc.n} võrdlust: ${a.sc.level}, sama tubade arv, pind ±25%, sama seisukorraklass); küsihind on ${pc(a.disc, 0)} alla mediaani. Võrdluste odavaim ${eur(a.sc.min)}/m², alumine veerand ${eur(a.sc.p25)}/m² (${a.perM2 <= a.sc.min ? 'küsihind on odavam kui kõik võrdlused' : a.perM2 <= a.sc.p25 ? 'küsihind on alumises veerandis' : 'küsihind on alumisest veerandist kõrgem, soodsus on pigem mediaani-põhine'}). Usaldusväärsus: ${a.sc.conf}.`);
   if (a.lt && a.lt.ok) L.push(`   Pikaajaline üür: üür ${eur(a.lt.rent)}/kuus (${a.lt.rentN} üürikuulutuse mediaan, ${a.lt.rentLevel}); aastaüür ${eur(a.lt.gross)} (${R.vacancyMonths} kuu vakants) miinus kulud ${eur(a.lt.ku + R.insurance + R.landTax + a.lt.upkeep)} (KÜ ${eur(a.lt.ku)}, kindlustus ${eur(R.insurance)}, maamaks ${eur(R.landTax)} eeldus, jooksev remont 1% ostuhinnast ${eur(a.lt.upkeep)}) = ${eur(a.lt.noi)}; investeering ${eur(a.lt.invest)} (ostuhind + 1,5% ostukulud${a.lt.reno ? ' + remont ' + eur(a.lt.reno) : ''}); netotootlus ${pc(a.lt.net)} (lävend ${pc(R[a.reg].minNet, 0)}).`);
   if (a.flip && a.flip.ok) L.push(`   Flip: müügihind ${eur(a.flip.arv)} (renoveeritud võrdluste mediaan ${eur(a.flip.arvM2)}/m², ${a.flip.arvN} võrdlust, miinus 5%); kulud: ostuhind ${eur(x.price)}, ostukulud ${eur(a.flip.buy)}, remont ${eur(a.flip.reno)} + 12% reserv ${eur(a.flip.reserve)}, hoidmine ${R.flipMonths} kuud ${eur(a.flip.hold)}, müügikulud ${eur(a.flip.sellC)}; puhaskasum enne tulumaksu ${eur(a.flip.profit)} (lävend ${eur(R.flipMinProfit)}).`);
   { const k = a.kaavee; const h = k && Array.isArray(k.history) ? k.history : []; const pi = k && k.priceInfo;
-    if (pi && pi.first && h.length) { const days = h.length; const drops = h.filter((e, i) => i && e.price < h[i - 1].price).length; L.push(`   Hinnaajalugu (Kaavee): esimene hind ${eur(pi.first)}, praegu ${eur(pi.last)} (${pc(pi.rel, 0)}), ${drops} hinnalangust, ajaloos ${days} päeva.`); } }
+    if (pi && pi.first && h.length) { const days = h.length; const drops = h.filter((e, i) => i && e.price < h[i - 1].price).length; L.push(`   Hinnaajalugu (Kaavee): esimene hind ${eur(pi.first)}, praegu ${eur(pi.last)} (${pc(pi.rel, 0)}), ${drops} hinnalangust, ajaloos ${days} päeva.${days > 120 && drops === 0 ? ' NB: kaua turul ilma ühegi hinnalanguseta (müüja ei ole hinda langetanud, hind ei pruugi olla turuhind).' : ''}`); } }
   if (a.bid) L.push(`   Kauplemisvaruga (info, ei loe lävendisse): ostuhind ~${eur(a.bid)} (−${pc(a.neg, 0)}).`);
   const maxes = [x.price]; if (a.lt && a.lt.ok) maxes.push(a.lt.maxPrice); if (a.flip && a.flip.ok) maxes.push(a.flip.maxPrice);
   const maxP = Math.min(x.price, Math.max(...maxes.slice(1)));
