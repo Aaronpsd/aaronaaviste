@@ -146,7 +146,7 @@ const score = (a) => Math.max(a.lt && a.lt.ok ? a.lt.net / R[a.reg].minNet : 0, 
 
 function run() {
   const cands = T.clean.filter((x) => region(x));
-  const all = cands.map(assess);
+  const all = cands.map((x) => assess(x));
   const pass = all.filter((a) => !a.fails.length && !a.risk).sort((a, b) => score(b) - score(a));
   return { all, pass, cands };
 }
@@ -200,6 +200,8 @@ function daily() {
     if (prev !== undefined && !(a.x.price < prev)) continue; // sama korter uuesti ainult kui hind on langenud
     const k = kaavee(a.x.id);
     if (k && k.status && k.status !== 'ACTIVE') { console.log(`Välja jäetud: ${a.x.address}: Kaavee staatus ${k.status}`); continue; }
+    const bk = (x) => String(x.address).split(',')[0].toLowerCase().replace(/[-/]\s*\d+[a-z]?$/, '').replace(/\s+/g, ' ').trim() + '|' + x.district;
+    if (fresh.some((o) => bk(o.x) === bk(a.x) && floors(o.x) && floors(a.x) && floors(o.x).f === floors(a.x).f && Math.abs(o.x.area / a.x.area - 1) < 0.05)) { console.log(`Välja jäetud (tõenäoline duplikaat): ${a.x.address}`); continue; }
     a.kaavee = k; fresh.push(a); if (fresh.length === 5) break;
   }
   if (!fresh.length) { console.log(`Mega diile ei ole. Analüüsitud ${cands.length} Tallinna/Jõhvi kuulutust, reeglid läbis ${pass.length} (neist kõik varem saadetud või mitteaktiivsed).`); return; }
