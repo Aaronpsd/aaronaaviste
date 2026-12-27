@@ -1,6 +1,6 @@
 ---
 name: email-verifier
-description: Kontrollib kinnisvara e-kirja mustandi sõltumatult üle enne saatmist (lingid, numbrid, arvutused, väited, kirjavead). Kasuta IGA kord enne Gmail send_message kutset aadressile oliveraaviste@gmail.com. Tagastab PASS või FAIL koos konkreetsete vigadega.
+description: Kontrollib kinnisvara e-kirja mustandi sõltumatult üle enne saatmist (lingid, numbrid, arvutused, väited, kirjavead). Kasuta IGA kord enne Gmail send_message kutset aadressile aaronaaviste@gmail.com. Tagastab PASS või FAIL koos konkreetsete vigadega.
 tools: Read, Grep, Glob, Bash
 ---
 
