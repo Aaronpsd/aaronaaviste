@@ -325,8 +325,9 @@ function idsMode(list) {
   const rank = (a) => { const f = (a.disc !== null && a.disc >= R.minDisc && !a.fails.length) ? 1 : 0; const lt = a.lt ? a.lt.net / R[a.reg].minNet : 0; const fl = a.flip ? a.flip.profit / R.flipMinProfit : 0; return f * 10 + Math.min(1, a.disc === null ? 0 : a.disc / R.minDisc) + Math.min(1.5, Math.max(lt, fl)); };
   out.sort((p, q) => rank(q) - rank(p));
   const full = out.filter((a) => a.disc !== null && a.disc >= R.minDisc && ((a.lt && a.lt.net >= R[a.reg].minNet) || (a.flip && a.flip.profit >= R.flipMinProfit)) && !a.fails.length).length;
-  const isFull = (a) => a.disc !== null && a.disc >= R.minDisc && !a.fails.length && ((a.lt && a.lt.net >= R[a.reg].minNet) || (a.flip && a.flip.profit >= R.flipMinProfit)); const nm1 = (a) => a.x.address.split(',')[0]; const subject = `Parimad praegu: ${full} täidab kõik reeglid (${out.filter(isFull).map(nm1).join(', ') || '–'}), ${out.length - full} ei täida ühte või mitut lävendit (${out.filter((a) => !isFull(a)).map(nm1).join(', ')})`;
-  const head = [`Käsitsi valitud parimad praegused kv.ee kuulutused (Kaavee staatus ACTIVE, hinnad kv.ee järgi, arvutused küsihinnaga). Kuulutuste täisteksti ei ole käsitsi läbi loetud (osa on kv.ee otsingulehel lühendatud), seega KÜ laenu, plaanitud remonti ja üürnikku ei ole kinnitatud: kontrolli kuulutus enne helistamist. Täielikult täidab sinu reeglid (soodsus vähemalt 20%, üüritootlus vähemalt 5% või flip vähemalt 15 000 €, pole viimane korrus) ${full} objekti; ülejäänud ei täida ühte või mitut lävendit (soodsus või üüritootlus on alla nõude) ja see on iga objekti juures eraldi kirjas ("Lävendite seis"); järjestus on kõige reeglitele lähedasemast alates.`, ''];
+  const isFull = (a) => a.disc !== null && a.disc >= R.minDisc && !a.fails.length && ((a.lt && a.lt.net >= R[a.reg].minNet) || (a.flip && a.flip.profit >= R.flipMinProfit)); const nm1 = (a) => a.x.address.split(',')[0]; const subject = process.argv.includes('--near') ? `Napilt filtrist välja jäänud: ${out.map((a) => a.x.address.split(',')[0]).join(', ')}` : `Parimad praegu: ${full} täidab kõik reeglid (${out.filter(isFull).map(nm1).join(', ') || '–'}), ${out.length - full} ei täida ühte või mitut lävendit (${out.filter((a) => !isFull(a)).map(nm1).join(', ')})`;
+  const near = process.argv.includes('--near');
+  const head = near ? ['Objektid, mis jäid sinu reeglitest napilt alla ja mida sa pole varem kirjas näinud (kv.ee, Kaavee staatus ACTIVE, hinnad kv.ee järgi, arvutused küsihinnaga). Igal real on "Lävendite seis": kirjas on täpselt, milline lävend (soodsus vähemalt 20%, üüritootlus vähemalt 5% või flip vähemalt 15 000 €) ei täitu. Kuulutuste täisteksti ei ole käsitsi läbi loetud, seega KÜ laenu, plaanitud remonti ja üürnikku ei ole kinnitatud: kontrolli kuulutus enne helistamist. Järjestus on reeglitele lähedasemast alates.', ''] : [`Käsitsi valitud parimad praegused kv.ee kuulutused (Kaavee staatus ACTIVE, hinnad kv.ee järgi, arvutused küsihinnaga). Kuulutuste täisteksti ei ole käsitsi läbi loetud (osa on kv.ee otsingulehel lühendatud), seega KÜ laenu, plaanitud remonti ja üürnikku ei ole kinnitatud: kontrolli kuulutus enne helistamist. Täielikult täidab sinu reeglid (soodsus vähemalt 20%, üüritootlus vähemalt 5% või flip vähemalt 15 000 €, pole viimane korrus) ${full} objekti; ülejäänud ei täida ühte või mitut lävendit (soodsus või üüritootlus on alla nõude) ja see on iga objekti juures eraldi kirjas ("Lävendite seis"); järjestus on kõige reeglitele lähedasemast alates.`, ''];
   fs.writeFileSync(path.join(D, 'ids_email.txt'), `${subject}\n\n${[...head, ...L].join('\n')}`);
   console.log(`ids_email.txt: ${out.length} objekti`);
 }
@@ -337,7 +338,7 @@ const WATCH_FILE = path.join(D, 'watch_seen.json');
 function watchMatch(x) {
   if (x.city !== 'Tallinn' || x.excl) return null;
   const fl = floors(x); if (fl && fl.f <= 0) return null;
-  if (x.district === 'Mustamäe' && x.area >= 19 && x.price <= 95000) return 'Mustamäe ≥19 m² ≤95 000 €';
+  if (x.district === 'Mustamäe' && x.area >= 19 && x.price <= (x.area < 25 ? 70000 : 80000)) return x.area < 25 ? 'Mustamäe ~20 m² ≤70 000 €' : 'Mustamäe ≤80 000 €';
   if (x.district === 'Põhja-Tallinn' && x.price <= 80000) return x.area >= 28 ? 'Põhja-Tallinn ≥28 m² ≤80 000 € (soov ~75 000 €)' : 'Põhja-Tallinn stuudio/väike ≤80 000 €';
   return null;
 }
@@ -356,7 +357,7 @@ function watch(markOnly) {
       `   ${eur(x.price)}${o.was ? ` (varem näidatud ${eur(o.was)})` : ''}, ${nm(x.area)} m², ${eur(x.price / x.area)}/m², ${x.rooms} tuba, korrus ${fl ? fl.f + '/' + fl.of + (fl.f === fl.of ? ' (VIIMANE korrus)' : '') : 'teadmata'}, seisukord: ${condLabel(x)}${x.year ? ', ehitusaasta ' + x.year : ''}`,
       `   Staatus: ${o.isC24 ? 'city24, aktiivsust ei saa kontrollida' : 'kv.ee, Kaavee ACTIVE'}${o.k && o.k.priceInfo && o.k.priceInfo.first && o.k.priceInfo.first !== o.k.priceInfo.last && o.k.priceInfo.last === x.price ? `; hind ${eur(o.k.priceInfo.first)} → ${eur(o.k.priceInfo.last)}` : ''}${o.rh.length ? '; tekstiriskid: ' + o.rh.join(', ') : ''}`, '');
   });
-  fs.writeFileSync(path.join(D, 'watch_email.txt'), `Püsifilter: ${out.length} uut/odavnenud (Mustamäe ≥19 m² ≤95k, Põhja-Tallinn ≤80k)\n\n${L.join('\n')}`);
+  fs.writeFileSync(path.join(D, 'watch_email.txt'), `Püsifilter: ${out.length} uut/odavnenud (Mustamäe ≤80k, ~20 m² ≤70k; Põhja-Tallinn ≤80k)\n\n${L.join('\n')}`);
   fs.writeFileSync(path.join(D, 'watch_ids.json'), JSON.stringify(out.map((o) => [o.x.id, o.x.price])));
   console.log(`watch_email.txt: ${out.length} kuulutust`);
 }
