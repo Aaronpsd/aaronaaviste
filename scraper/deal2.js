@@ -354,7 +354,7 @@ function watch(markOnly) {
   out.forEach((o, i) => { const x = o.x; const fl = floors(x);
     L.push(o.x.url, `${i + 1}. ${String(x.address).split(',')[0].trim()}, ${x.district} [${o.why}]`,
       `   ${eur(x.price)}${o.was ? ` (varem näidatud ${eur(o.was)})` : ''}, ${nm(x.area)} m², ${eur(x.price / x.area)}/m², ${x.rooms} tuba, korrus ${fl ? fl.f + '/' + fl.of + (fl.f === fl.of ? ' (VIIMANE korrus)' : '') : 'teadmata'}, seisukord: ${condLabel(x)}${x.year ? ', ehitusaasta ' + x.year : ''}`,
-      `   Staatus: ${o.isC24 ? 'city24, aktiivsust ei saa kontrollida' : 'kv.ee, Kaavee ACTIVE'}${o.k && o.k.priceInfo && o.k.priceInfo.first && o.k.priceInfo.first !== o.k.priceInfo.last ? `; hind ${eur(o.k.priceInfo.first)} → ${eur(o.k.priceInfo.last)}` : ''}${o.rh.length ? '; tekstiriskid: ' + o.rh.join(', ') : ''}`, '');
+      `   Staatus: ${o.isC24 ? 'city24, aktiivsust ei saa kontrollida' : 'kv.ee, Kaavee ACTIVE'}${o.k && o.k.priceInfo && o.k.priceInfo.first && o.k.priceInfo.first !== o.k.priceInfo.last && o.k.priceInfo.last === x.price ? `; hind ${eur(o.k.priceInfo.first)} → ${eur(o.k.priceInfo.last)}` : ''}${o.rh.length ? '; tekstiriskid: ' + o.rh.join(', ') : ''}`, '');
   });
   fs.writeFileSync(path.join(D, 'watch_email.txt'), `Püsifilter: ${out.length} uut/odavnenud (Mustamäe ≥19 m² ≤95k, Põhja-Tallinn ≤80k)\n\n${L.join('\n')}`);
   fs.writeFileSync(path.join(D, 'watch_ids.json'), JSON.stringify(out.map((o) => [o.x.id, o.x.price])));
