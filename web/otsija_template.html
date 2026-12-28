@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leia oma kinnisvara investeering</title>
+<meta name="description" content="Vasta mõnele klikile ja leia sobiv korter Tallinnast või Jõhvist. Soodsus, üüritootlus ja hoiatused ühes kohas.">
+<style>
+:root{--bg1:#0b1020;--bg2:#17234a;--card:#ffffff12;--card2:#ffffff1f;--line:#ffffff26;--txt:#f2f5ff;--mut:#a9b4d6;--acc:#3ee0b0;--acc2:#ffcf5c;--bad:#ff8a8a;--r:20px}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--txt);background:radial-gradient(1200px 700px at 80% -10%,#2b3f8a55,transparent),radial-gradient(900px 600px at -10% 110%,#17c4a455,transparent),linear-gradient(160deg,var(--bg1),var(--bg2));background-attachment:fixed}
+.wrap{max-width:980px;margin:0 auto;padding:22px 18px 60px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.logo{font-weight:800;letter-spacing:.3px}
+.logo b{color:var(--acc)}
+.pill{font-size:13px;color:var(--mut);border:1px solid var(--line);padding:6px 12px;border-radius:99px}
+.progress{height:6px;background:#ffffff1a;border-radius:99px;overflow:hidden;margin:6px 0 28px}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .4s}
+h1{font-size:clamp(30px,6vw,52px);line-height:1.08;margin:0 0 12px}
+h2{font-size:clamp(24px,4.5vw,34px);margin:0 0 6px}
+p.lead{color:var(--mut);font-size:18px;margin:0 0 26px;max-width:640px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.opt{all:unset;box-sizing:border-box;cursor:pointer;background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:22px 18px;min-height:128px;display:flex;flex-direction:column;gap:6px;transition:transform .15s,background .15s,border-color .15s}
+.opt:hover,.opt:focus-visible{transform:translateY(-3px);background:var(--card2);border-color:var(--acc)}
+.opt.sel{border-color:var(--acc);background:#3ee0b01f;box-shadow:0 0 0 3px #3ee0b033}
+.opt .e{font-size:34px;line-height:1}
+.opt .t{font-weight:700;font-size:18px}
+.opt .d{color:var(--mut);font-size:14px}
+.opt[disabled],.opt.off{opacity:.55;cursor:not-allowed}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{all:unset;cursor:pointer;padding:11px 16px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);font-weight:600}
+.chip:hover{border-color:var(--acc)}
+.chip.sel{background:var(--acc);color:#07281f;border-color:var(--acc)}
+.chip small{opacity:.7;font-weight:500;margin-left:4px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:26px}
+.btn{all:unset;cursor:pointer;padding:14px 26px;border-radius:99px;font-weight:800;background:linear-gradient(90deg,var(--acc),#6ee7ff);color:#062a22;transition:transform .15s}
+.btn:hover{transform:scale(1.03)}
+.btn.ghost{background:transparent;color:var(--txt);border:1.5px solid var(--line)}
+.slider{width:100%;max-width:560px;margin:20px 0 6px;accent-color:var(--acc)}
+.big{font-size:44px;font-weight:800;color:var(--acc2)}
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:6px 0 18px}
+select{background:#ffffff14;color:var(--txt);border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;font-size:14px}
+select option{color:#111}
+.cards{display:grid;gap:14px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:18px;display:grid;gap:10px;animation:up .35s both}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.card .top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.card .addr{font-weight:800;font-size:19px}
+.card .sub{color:var(--mut);font-size:14px}
+.card .price{font-size:26px;font-weight:800;color:var(--acc2)}
+.facts{display:flex;gap:8px;flex-wrap:wrap}
+.f{font-size:13px;padding:5px 10px;border-radius:99px;background:#ffffff14;border:1px solid var(--line)}
+.f.good{background:#3ee0b02b;border-color:#3ee0b077;color:#b9ffe9}
+.f.warn{background:#ffcf5c22;border-color:#ffcf5c77;color:#ffe9a8}
+.f.bad{background:#ff8a8a22;border-color:#ff8a8a77;color:#ffd0d0}
+a.go{color:var(--acc);font-weight:700;text-decoration:none}
+a.go:hover{text-decoration:underline}
+.empty{padding:34px;border:1.5px dashed var(--line);border-radius:var(--r);color:var(--mut);text-align:center}
+.note{color:var(--mut);font-size:12.5px;margin-top:28px;line-height:1.55;border-top:1px solid var(--line);padding-top:16px}
+.hide{display:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><div class="logo">Investori<b>leidja</b></div><div class="pill" id="upd">Andmed: __DATE__ · __N__ kuulutust</div></header>
+  <div class="progress"><i id="bar"></i></div>
+  <main id="app"></main>
+  <p class="note">Hinnangud (soodsus, üüritootlus, hoiatused) on automaatsed ja arvutatud sarnaste kuulutuste põhjal; need ei ole investeerimis- ega õigusnõu. Soodsus on küsihinna võrdlus sama piirkonna, toa- ja pindalaklassi ning seisukorra kuulutuste mediaaniga. Üüritootlus arvestab eeldatud üüri, KÜ kulusid, kindlustust ja vakantsust ning on suuna näitaja. Kuulutuste täisteksti, KÜ laenu ega seisukorda ei ole kontrollitud: tutvu alati algkuulutusega ja kontrolli andmed enne otsust. Andmed on avalikest kuulutustest (kv.ee, city24), õigused kuuluvad algallikatele.</p>
+</div>
+<script>
+const DATA = /*DATA*/[];
+const $ = (s, r) => (r || document).querySelector(s);
+const app = $('#app'), bar = $('#bar');
+const st = { goal: null, kind: null, rooms: new Set(), area: new Set(), max: 130000, step: 0 };
+const eur = (n) => n.toLocaleString('et-EE').replace(/\u00a0/g, ' ') + ' €';
+const pc = (x, d = 0) => (x * 100).toFixed(d).replace('.', ',') + '%';
+function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+function setBar() { bar.style.width = Math.min(100, st.step / 5 * 100) + '%'; }
+function opt(emoji, title, desc, on, selected, off) { const b = el('button', 'opt' + (selected ? ' sel' : '') + (off ? ' off' : '')); b.type = 'button'; b.append(el('div', 'e', emoji), el('div', 't', title), el('div', 'd', desc)); b.onclick = on; return b; }
+function nav(next, back, label) { const r = el('div', 'row'); if (back) { const g = el('button', 'btn ghost', 'Tagasi'); g.onclick = back; r.append(g); } if (next) { const n = el('button', 'btn', label || 'Edasi'); n.onclick = next; r.append(n); } return r; }
+function go(n) { st.step = n; setBar(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+function render() { app.replaceChildren(); ({ 0: s0, 1: s1, 2: s2, 3: s3, 4: s4, 5: s5 })[st.step](); }
+
+function s0() {
+  app.append(el('h1', null, 'Tere, investor! 👋'), el('p', 'lead', 'Leia mõne klikiga endale sobiv korter Tallinnas või Jõhvis. Näitan soodsust turu suhtes, üüritootlust ja hoiatusi, et ei peaks sadu kuulutusi ise läbi lappama.'));
+  const b = el('button', 'btn', 'Alustame →'); b.onclick = () => go(1); app.append(b);
+}
+function s1() {
+  app.append(el('h2', null, 'Mida sa otsid?'), el('p', 'lead', 'Vali üks.'));
+  const g = el('div', 'grid');
+  g.append(opt('🏢', 'Korterit', 'Tallinn ja Jõhvi, müügikuulutused kv.ee-st ja city24-st.', () => { st.kind = 'korter'; go(2); }, st.kind === 'korter'));
+  g.append(opt('🌳', 'Maad või krunti', 'Arenduseks, jagamiseks. Tuleb varsti, andmeid kogutakse.', () => { app.append(el('div', 'empty', 'Maa ja krundid tulevad varsti. Vali seni korter.')); }, false, true));
+  app.append(g, nav(null, () => go(0)));
+}
+function s2() {
+  app.append(el('h2', null, 'Mis on sinu eesmärk?'), el('p', 'lead', 'See määrab, mille järgi tulemusi järjestan.'));
+  const g = el('div', 'grid');
+  [['🏡', 'elamine', 'Enda koduks', 'Sobivaim hind ja suurus, ilma ootamatute hoiatusteta.'], ['💶', 'uur', 'Üürile välja', 'Suurim hinnanguline üüritootlus.'], ['🏷️', 'soodne', 'Soodne diil', 'Kõige suurem soodsus turu suhtes.'], ['🔨', 'remont', 'Remonditav (flip)', 'Remonti vajav, odav ruutmeeter.']].forEach(([e, k, t, d]) => g.append(opt(e, t, d, () => { st.goal = k; go(3); }, st.goal === k)));
+  app.append(g, nav(null, () => go(1)));
+}
+function s3() {
+  app.append(el('h2', null, 'Mitu tuba?'), el('p', 'lead', 'Võid valida mitu. Kui ei vali ühtegi, näitan kõiki.'));
+  const c = el('div', 'chips');
+  [['1', 'Stuudio / 1 tuba'], ['2', '2 tuba'], ['3', '3 tuba'], ['4', '4+ tuba']].forEach(([k, t]) => { const b = el('button', 'chip' + (st.rooms.has(k) ? ' sel' : ''), t); b.type = 'button'; b.onclick = () => { st.rooms.has(k) ? st.rooms.delete(k) : st.rooms.add(k); b.classList.toggle('sel'); }; c.append(b); });
+  app.append(c, nav(() => go(4), () => go(2)));
+}
+const DISTS = [...new Set(DATA.map((x) => x.d))].sort((a, b) => DATA.filter((x) => x.d === b).length - DATA.filter((x) => x.d === a).length);
+function s4() {
+  app.append(el('h2', null, 'Kus?'), el('p', 'lead', 'Vali piirkonnad. Kui ei vali ühtegi, näitan kõiki.'));
+  const c = el('div', 'chips');
+  DISTS.forEach((d) => { const n = DATA.filter((x) => x.d === d).length; const b = el('button', 'chip' + (st.area.has(d) ? ' sel' : ''), d); b.append(el('small', null, n)); b.type = 'button'; b.onclick = () => { st.area.has(d) ? st.area.delete(d) : st.area.add(d); b.classList.toggle('sel'); }; c.append(b); });
+  app.append(c, nav(() => go(5), () => go(3)));
+}
+function s5() {
+  app.append(el('h2', null, 'Kui palju raha on?'), el('p', 'lead', 'Maksimaalne hind.'));
+  const big = el('div', 'big', eur(st.max)); const r = el('input', 'slider'); r.type = 'range'; r.min = 20000; r.max = 400000; r.step = 5000; r.value = st.max;
+  r.oninput = () => { st.max = +r.value; big.textContent = eur(st.max); };
+  app.append(big, r, nav(() => go(6), () => go(4), 'Näita tulemusi ✨'));
+}
+// tulemused
+function pass(x) {
+  if (x.p > st.max) return false;
+  if (st.rooms.size) { const k = x.r >= 4 ? '4' : String(x.r); if (!st.rooms.has(k)) return false; }
+  if (st.area.size && !st.area.has(x.d)) return false;
+  if (st.goal === 'uur' && (x.yl === null || x.yl < 0.04)) return false;
+  if (st.goal === 'soodne' && (x.disc === null || x.disc < 0.1)) return false;
+  if (st.goal === 'remont' && x.k !== 'N') return false;
+  if (st.goal === 'elamine' && x.fl.some((f) => /ahik|üürnik|maamaja|avarii|iseseisev|mitu eluruumi/i.test(f))) return false;
+  return true;
+}
+const SORTS = { soodne: ['Soodsus (suurim)', (a, b) => (b.disc ?? -1) - (a.disc ?? -1)], uur: ['Üüritootlus (suurim)', (a, b) => (b.yl ?? -1) - (a.yl ?? -1)], hind: ['Hind (odavam enne)', (a, b) => a.p - b.p], m2: ['€/m² (odavam enne)', (a, b) => a.p / a.m - b.p / b.m], suur: ['Pind (suurem enne)', (a, b) => b.m - a.m] };
+function results() {
+  app.replaceChildren(); st.step = 6; setBar();
+  const dflt = st.goal === 'uur' ? 'uur' : (st.goal === 'soodne' || st.goal === 'remont') ? 'soodne' : 'hind';
+  let key = dflt, limit = 20;
+  const all = DATA.filter(pass);
+  app.append(el('h2', null, all.length ? `Leidsin ${all.length} sobivat 🎉` : 'Midagi ei leidnud 😕'));
+  const tb = el('div', 'toolbar'); const sel = el('select');
+  Object.entries(SORTS).forEach(([k, [t]]) => { const o = el('option', null, 'Järjesta: ' + t); o.value = k; if (k === key) o.selected = true; sel.append(o); });
+  const rs = el('button', 'btn ghost', 'Muuda valikuid'); rs.onclick = () => go(1);
+  tb.append(sel, rs); app.append(tb);
+  const box = el('div', 'cards'); app.append(box);
+  const more = el('button', 'btn ghost', 'Näita veel'); more.onclick = () => { limit += 20; draw(); };
+  function draw() {
+    box.replaceChildren(); const list = all.slice().sort(SORTS[key][1]);
+    if (!list.length) box.append(el('div', 'empty', 'Proovi hinnapiiri tõsta või vähem piirkondi valida.'));
+    list.slice(0, limit).forEach((x, i) => box.append(card(x, i)));
+    more.classList.toggle('hide', list.length <= limit); if (list.length > limit) box.after(more);
+  }
+  sel.onchange = () => { key = sel.value; limit = 20; draw(); };
+  draw();
+}
+function card(x, i) {
+  const c = el('div', 'card'); c.style.animationDelay = Math.min(i, 10) * 40 + 'ms';
+  const top = el('div', 'top'); const l = el('div');
+  l.append(el('div', 'addr', x.a), el('div', 'sub', x.d + (x.c !== x.d ? ', ' + x.c : '') + ' · ' + x.s));
+  top.append(l, el('div', 'price', eur(x.p))); c.append(top);
+  const f = el('div', 'facts');
+  const fl = x.f != null ? `korrus ${x.f}/${x.of}` : 'korrus teadmata';
+  f.append(el('span', 'f', `${String(x.m).replace('.', ',')} m²`), el('span', 'f', `${x.r} tuba`), el('span', 'f', `${eur(Math.round(x.p / x.m))}/m²`), el('span', 'f', fl));
+  if (x.y) f.append(el('span', 'f', 'ehitatud ' + x.y));
+  f.append(el('span', 'f', x.k === 'N' ? 'vajab remonti' : x.k === 'R' ? 'heas korras' : 'seisukord keskmine/teadmata'));
+  c.append(f);
+  const g = el('div', 'facts');
+  if (x.disc !== null && x.disc >= 0.05) g.append(el('span', 'f ' + (x.disc > 0.35 ? 'warn' : 'good'), `${pc(x.disc)} alla sarnaste kuulutuste mediaani`));
+  if (x.yl !== null) g.append(el('span', 'f ' + (x.yl >= 0.05 ? 'good' : ''), `üüritootlus ~${pc(x.yl, 1)}`));
+  x.fl.forEach((w) => g.append(el('span', 'f ' + (/ahik|üürnik|maamaja|avarii|iseseisev|mitu eluruumi|laen|seadustamata|plaanitud/i.test(w) ? 'bad' : 'warn'), '⚠ ' + w)));
+  if (g.childNodes.length) c.append(g);
+  const a = el('a', 'go', 'Ava algkuulutus →'); a.href = x.u; a.target = '_blank'; a.rel = 'noopener noreferrer'; c.append(a);
+  return c;
+}
+const _go = go; go = function (n) { if (n === 6) { results(); window.scrollTo({ top: 0, behavior: 'smooth' }); } else _go(n); };
+render(); setBar();
+</script>
+</body>
+</html>

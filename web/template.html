@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[NIMI] · Ütle, mida otsid. Meie leiame.</title>
+<meta name="description" content="Kirjelda, millist kinnisvara otsid. Meie otsime Eestist sobivad pakkumised ja saadame lingid. Otsing on tasuta.">
+<style>
+:root{
+  --bg:#faf7f2; --bg2:#f2ede3; --ink:#1b2a22; --mut:#55625a; --line:#ddd5c5;
+  --green:#1f3d2e; --green2:#2b5641; --acc:#8a5a14; --acc-bg:#f3e6cf; --err:#a3281f; --ok:#256b45;
+  --r:14px; --max:1080px;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,"Times New Roman",serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--green)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:6px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--green);color:#fff;padding:10px 14px;border-radius:8px;z-index:20}
+.skip:focus{left:8px}
+.w{max-width:var(--max);margin:0 auto;padding:0 20px}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.12;margin:0;color:var(--green);letter-spacing:-.01em}
+h1{font-size:clamp(40px,9vw,76px)}
+h2{font-size:clamp(30px,6vw,46px)}
+h3{font-size:22px;line-height:1.25}
+p{margin:0}
+.lead{font-size:clamp(18px,2.6vw,21px);color:var(--mut);max-width:34em}
+.eyebrow{font:600 13px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--acc);margin-bottom:14px}
+section{padding:72px 0}
+.alt{background:var(--bg2)}
+.ph{background:var(--acc-bg);color:var(--acc);padding:0 6px;border-radius:5px;font-weight:600;white-space:nowrap}
+
+/* nupud */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 28px;border-radius:99px;border:2px solid var(--green);background:var(--green);color:#fff;font:600 17px/1 var(--sans);cursor:pointer;text-decoration:none;transition:background .15s,transform .15s}
+.btn:hover{background:var(--green2)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:var(--green)}
+.btn.ghost:hover{background:#1f3d2e0d}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+
+/* päis */
+header.top{position:sticky;top:0;z-index:10;background:#faf7f2f0;backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header.top .w{display:flex;align-items:center;justify-content:space-between;min-height:64px;gap:12px}
+.brand{font:600 22px/1 var(--serif);color:var(--green);text-decoration:none}
+header.top .btn{min-height:44px;padding:0 20px;font-size:15px}
+
+/* hero */
+.hero{padding:44px 0 0;overflow:hidden}
+.hero .grid{display:grid;gap:36px;align-items:center}
+.hero .btns{display:flex;gap:14px;flex-wrap:wrap;margin-top:30px}
+.art{position:relative;border-radius:22px;overflow:hidden;aspect-ratio:4/3;background:#e9e0cd}
+.art svg{display:block;width:100%;height:100%}
+.tag{position:absolute;left:12px;bottom:12px;background:#ffffffd9;color:var(--mut);font-size:12px;padding:5px 10px;border-radius:99px}
+@media(min-width:860px){.hero .grid{grid-template-columns:1.05fr .95fr;gap:56px}.hero{padding-top:70px}.art{aspect-ratio:4/5}}
+
+/* sammud ja kaardid */
+.steps{display:grid;gap:18px;margin-top:38px;counter-reset:s}
+.step{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:26px;counter-increment:s}
+.step:before{content:counter(s);display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--green);color:#fff;font:600 18px var(--serif);margin-bottom:14px}
+.step p{color:var(--mut);margin-top:8px}
+.kinds{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:38px}
+.kind{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:24px}
+.kind svg{width:46px;height:46px;stroke:var(--green);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;margin-bottom:12px}
+.kind p{color:var(--mut);margin-top:6px;font-size:16px}
+@media(min-width:760px){.steps{grid-template-columns:repeat(3,1fr)}}
+
+/* vorm */
+.formwrap{background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px;margin-top:34px;box-shadow:0 10px 40px #1f3d2e14}
+@media(min-width:760px){.formwrap{padding:44px 52px}}
+.pbar{display:flex;align-items:center;gap:14px;margin-bottom:26px}
+.pbar .track{flex:1;height:8px;border-radius:99px;background:var(--bg2);overflow:hidden}
+.pbar .fill{height:100%;width:0;background:var(--green);border-radius:99px;transition:width .35s}
+.pbar .lab{font-size:14px;color:var(--mut);white-space:nowrap}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+legend{font:600 clamp(26px,5vw,34px)/1.15 var(--serif);color:var(--green);padding:0;margin-bottom:6px}
+.help{color:var(--mut);font-size:16px;margin-bottom:22px}
+.opts{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.opt{position:relative}
+.opt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.opt span.c{display:flex;align-items:center;gap:12px;min-height:60px;padding:14px 16px;border:2px solid var(--line);border-radius:var(--r);background:var(--bg);font-weight:600;transition:border-color .15s,background .15s}
+.opt.big span.c{flex-direction:column;align-items:flex-start;gap:8px;min-height:120px;padding:18px}
+.opt.big svg{width:38px;height:38px;stroke:var(--green);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.opt small{display:block;font-weight:400;color:var(--mut);font-size:14px;line-height:1.4}
+.opt input:hover+span.c{border-color:var(--green2)}
+.opt input:focus-visible+span.c{outline:3px solid var(--acc);outline-offset:2px}
+.opt input:checked+span.c{border-color:var(--green);background:#1f3d2e12;box-shadow:inset 0 0 0 1px var(--green)}
+.opt .tick{margin-left:auto;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none}
+.opt.big .tick{position:absolute;top:14px;right:14px;margin:0}
+.opt input:checked+span.c .tick{background:var(--green);border-color:var(--green);box-shadow:inset 0 0 0 4px #fff}
+.field{margin-top:20px}
+.field label,.field .lbl{display:block;font-weight:600;margin-bottom:6px}
+.field .hint{font-weight:400;color:var(--mut);font-size:14px}
+input[type=text],input[type=email],input[type=tel],input[type=number],select,textarea{width:100%;min-height:52px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:#fff;font:inherit;color:var(--ink)}
+textarea{min-height:120px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:3px solid var(--acc);outline-offset:1px;border-color:var(--green)}
+.two{display:grid;gap:14px}
+@media(min-width:620px){.two{grid-template-columns:1fr 1fr}}
+.group{margin-top:26px;padding-top:4px}
+.group:first-of-type{margin-top:0}
+.invalid{border-color:var(--err)!important}
+.err{color:var(--err);font-weight:600;font-size:15px;margin-top:8px;display:flex;gap:8px}
+.err:before{content:"!";flex:none;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--err);color:#fff;font-size:13px;margin-top:2px}
+.errsum{border:2px solid var(--err);background:#fdf0ee;color:var(--err);border-radius:12px;padding:12px 16px;margin-bottom:18px;font-weight:600}
+.nav{display:flex;gap:12px;justify-content:space-between;margin-top:34px;flex-wrap:wrap}
+.nav .btn{flex:1 1 160px}
+.nav .btn:only-child{flex:1 1 100%}
+@media(min-width:620px){.nav .btn{flex:0 0 auto}.nav .btn:only-child{margin-left:auto;flex:0 0 auto}}
+.consent{display:flex;gap:12px;align-items:flex-start;margin-top:22px}
+.consent input{width:26px;height:26px;margin-top:2px;flex:none;accent-color:var(--green)}
+.proto{background:var(--acc-bg);color:#5c3b0a;border-radius:12px;padding:12px 16px;font-size:15px;margin-top:22px}
+
+/* kinnitus */
+.done h2{margin-bottom:10px}
+.sum{display:grid;gap:0;margin:24px 0;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.sum div{display:grid;gap:2px;padding:14px 18px;border-bottom:1px solid var(--line);background:#fff}
+.sum div:last-child{border:0}
+.sum dt{font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
+.sum dd{margin:0;font-weight:600}
+@media(min-width:620px){.sum div{grid-template-columns:200px 1fr;align-items:baseline}}
+.next{display:grid;gap:12px;padding:0;margin:20px 0 0;list-style:none;counter-reset:n}
+.next li{counter-increment:n;display:flex;gap:14px;align-items:flex-start}
+.next li:before{content:counter(n);flex:none;width:30px;height:30px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font:600 15px var(--serif)}
+.links{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:10px}
+.links li{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.links a{font-weight:700}
+.links .m{color:var(--mut);font-size:15px;margin-top:2px}
+
+/* miks, kkk, jalus */
+.why{display:grid;gap:22px;margin-top:34px}
+@media(min-width:760px){.why{grid-template-columns:repeat(3,1fr);gap:34px}}
+.why p{color:var(--mut);margin-top:8px}
+.why h3{border-top:3px solid var(--acc);padding-top:16px}
+details{border-bottom:1px solid var(--line)}
+details:first-of-type{border-top:1px solid var(--line)}
+summary{cursor:pointer;list-style:none;padding:22px 40px 22px 0;font:600 20px/1.3 var(--serif);color:var(--green);position:relative;min-height:56px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";position:absolute;right:6px;top:18px;font:400 30px/1 var(--sans);color:var(--acc)}
+details[open] summary:after{content:"–"}
+details p{padding:0 0 24px;color:var(--mut);max-width:40em}
+footer{background:var(--green);color:#e9efe9;padding:56px 0 34px}
+footer h2,footer h3{color:#fff}
+footer a{color:#fff}
+footer .cols{display:grid;gap:30px;margin-bottom:34px}
+@media(min-width:760px){footer .cols{grid-template-columns:1.2fr 1fr 1fr}}
+footer .small{font-size:14px;color:#b9c8bd;border-top:1px solid #ffffff2a;padding-top:18px}
+footer .ph{background:#ffffff1f;color:#ffe3b0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#soov">Hüppa otsingusoovi juurde</a>
+
+<header class="top">
+  <div class="w">
+    <a class="brand" href="#top" aria-label="[NIMI], algusesse"><span class="ph">[NIMI]</span></a>
+    <a class="btn" href="#soov">Alusta otsingut</a>
+  </div>
+</header>
+
+<main id="top">
+<!-- 1. AVAOSA -->
+<section class="hero">
+  <div class="w grid">
+    <div>
+      <p class="eyebrow">Kinnisvara otsing investoritele</p>
+      <h1>Ütle, mida otsid. Meie leiame.</h1>
+      <p class="lead" style="margin-top:22px">Kirjelda oma soovi umbes kahe minutiga. Meie vaatame Eesti pakkumised läbi ja saadame sulle sobivad lingid, et sa ei peaks ise portaale kammima.</p>
+      <div class="btns">
+        <a class="btn" href="#soov">Alusta otsingut</a>
+        <a class="btn ghost" href="#kuidas">Kuidas see toimib</a>
+      </div>
+    </div>
+    <div class="art" role="img" aria-label="Illustratsioon: Eesti rannamännik ja puitmaja hommikuvalguses">
+      <!-- KOHATÄIDE: asenda päris fotoga Eesti arhitektuurist või maastikust -->
+      <svg viewBox="0 0 400 480" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4e5c8"/><stop offset=".55" stop-color="#f2d9b0"/><stop offset="1" stop-color="#e9c99a"/></linearGradient></defs>
+        <rect width="400" height="480" fill="url(#sky)"/>
+        <circle cx="290" cy="150" r="46" fill="#fbf1da" opacity=".9"/>
+        <rect y="250" width="400" height="60" fill="#9fb7a8"/>
+        <rect y="250" width="400" height="3" fill="#cfe0d3" opacity=".7"/>
+        <path d="M0 300 C80 280 160 305 240 292 S360 280 400 296 V480 H0Z" fill="#6f8f78"/>
+        <g fill="#2f5440"><path d="M30 330 l26 -90 l26 90z"/><path d="M60 345 l30 -112 l30 112z"/><path d="M100 335 l22 -78 l22 78z"/><path d="M330 340 l28 -100 l28 100z"/><path d="M365 330 l22 -76 l22 76z"/></g>
+        <path d="M0 360 C100 340 220 372 400 350 V480 H0Z" fill="#244a37"/>
+        <g><rect x="150" y="318" width="110" height="74" fill="#c9a37a"/><path d="M140 322 L205 270 L270 322Z" fill="#8c3f2c"/><rect x="180" y="342" width="22" height="50" fill="#5a3a26"/><rect x="218" y="338" width="24" height="22" fill="#f6e7c0"/><rect x="226" y="338" width="2" height="22" fill="#c9a37a"/><rect x="218" y="348" width="24" height="2" fill="#c9a37a"/></g>
+        <g fill="#1b3a2b"><path d="M20 420 l36 -150 l36 150z"/><path d="M290 430 l40 -170 l40 170z"/><path d="M340 425 l30 -120 l30 120z"/></g>
+        <path d="M0 440 C120 420 260 455 400 432 V480 H0Z" fill="#1b3a2b"/>
+      </svg>
+      <span class="tag">Illustratsioon · foto kohatäide</span>
+    </div>
+  </div>
+</section>
+
+<!-- 2. KUIDAS -->
+<section id="kuidas">
+  <div class="w">
+    <p class="eyebrow">Kuidas see toimib</p>
+    <h2>Kolm sammu ja sa ei pea ise otsima</h2>
+    <div class="steps">
+      <div class="step"><h3>Kirjelda oma soovi</h3><p>Vali, mida otsid, kus, mis eelarvega ja milleks. Vorm võtab alla kahe minuti.</p></div>
+      <div class="step"><h3>Meie otsime</h3><p>Me võrdleme Eesti kinnisvaraportaalide pakkumisi sinu soovi vastu ja jätame välja need, mis ei sobi.</p></div>
+      <div class="step"><h3>Saad sobivad pakkumised</h3><p>Sulle jõuab kuni 10 sobivat pakkumist linkidena. Vastamise aeg: <span class="ph">[AEG]</span>.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. MIDA OTSIME -->
+<section class="alt" id="mida">
+  <div class="w">
+    <p class="eyebrow">Mida otsime</p>
+    <h2>Neli tüüpi kinnisvara</h2>
+    <div class="kinds">
+      <div class="kind"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="6" width="30" height="36"/><path d="M16 14h4M28 14h4M16 22h4M28 22h4M16 30h4M28 30h4M21 42v-6h6v6"/></svg><h3>Korter</h3><p>Üürikorterid, remonti vajavad korterid ja uusarendused.</p></div>
+      <div class="kind"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 24L24 7l19 17M10 21v21h28V21"/><path d="M20 42V30h8v12"/></svg><h3>Maja</h3><p>Eramud, ridamajad ja paarismajad linnas ja linna ääres.</p></div>
+      <div class="kind"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 38c8-6 14-6 22 0s14 2 18-2"/><path d="M8 28l6-12 6 12M22 28l7-16 7 16"/></svg><h3>Maa või krunt</h3><p>Elamumaa, ärimaa ja suuremad jagatavad maatükid.</p></div>
+      <div class="kind"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 42V16l18-8 18 8v26"/><path d="M14 42V26h20v16M20 32h8"/></svg><h3>Äripind</h3><p>Kaubandus-, kontori-, lao- ja tootmispinnad.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. VORM -->
+<section id="soov" aria-labelledby="vormipealkiri">
+  <div class="w" style="max-width:820px">
+    <p class="eyebrow">Otsingusoov</p>
+    <h2 id="vormipealkiri">Räägi, mida otsid</h2>
+    <p class="lead" style="margin-top:14px">Kuus lühikest sammu. Võid iga sammu juurde tagasi tulla.</p>
+    <div class="formwrap">
+      <div id="formroot"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. MIKS MEIE -->
+<section class="alt">
+  <div class="w">
+    <p class="eyebrow">Miks meie</p>
+    <h2>Sina otsustad, meie teeme töö</h2>
+    <div class="why">
+      <div><h3>Säästad aega</h3><p>Sa ei pea iga päev portaale avama ega sadu kuulutusi läbi lugema. Saad ainult need, mis sinu soovile sobivad.</p></div>
+      <div><h3>Personaalne valik</h3><p>Otsime sinu eelarve, eesmärgi ja ajaraami järgi, mitte üldise nimekirja põhjal.</p></div>
+      <div><h3>Diskreetsus</h3><p>Sinu soov on ainult sinu soov. Me ei jaga seda müüjatega ega kolmandate isikutega.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. KKK -->
+<section id="kkk">
+  <div class="w" style="max-width:820px">
+    <p class="eyebrow">Korduma kippuvad küsimused</p>
+    <h2 style="margin-bottom:28px">Enne kui saadad</h2>
+    <details><summary>Mis see maksab?</summary><p>Otsing on tasuta. Hinnastus: <span class="ph">tasuta</span>.</p></details>
+    <details><summary>Kui kaua see aega võtab?</summary><p>Soovi kirjeldamine võtab alla kahe minuti. Vastamise aeg: <span class="ph">[AEG]</span>.</p></details>
+    <details><summary>Kuidas minu andmeid kasutatakse?</summary><p>Kasutame sinu soovi ainult sobivate pakkumiste leidmiseks. Me ei jaga seda müüjate ega teiste ettevõtetega. Täpsed privaatsustingimused: <span class="ph">[PRIVAATSUSTINGIMUSED]</span>.</p></details>
+    <details><summary>Mis juhtub pärast saatmist?</summary><p>Näed kohe oma soovi kokkuvõtet ja järgmisi samme. Seejärel otsime sobivaid pakkumisi ja saadame sulle lingid. Pakkumiste vaatamine ja müüjaga suhtlemine on edaspidi sinu enda otsus.</p></details>
+  </div>
+</section>
+</main>
+
+<!-- 7. JALUS -->
+<footer>
+  <div class="w">
+    <div class="cols">
+      <div><h3 class="brand" style="color:#fff"><span class="ph">[NIMI]</span></h3><p style="margin-top:10px;max-width:24em">Kinnisvara otsing Eesti investoritele. Ütle, mida otsid. Meie leiame.</p></div>
+      <div><h3>Kontakt</h3><p style="margin-top:10px">E-post: <span class="ph">[E-POST]</span><br>Telefon: <span class="ph">[TELEFON]</span></p></div>
+      <div><h3>Õiguslik</h3><p style="margin-top:10px"><a href="#kkk">Privaatsustingimused</a>: <span class="ph">[PRIVAATSUSTINGIMUSED]</span><br>Ettevõte: <span class="ph">[ETTEVÕTTE NIMI JA REGISTRIKOOD]</span></p></div>
+    </div>
+    <p class="small">Andmed: <span id="upd">__DATE__</span> · pakkumised kv.ee ja city24 kuulutustest (hetkel korterid Tallinnas ja Jõhvis). Pakkumiste õigused kuuluvad algallikatele. Info on suunav, mitte investeerimis- ega õigusnõu.</p>
+  </div>
+</footer>
+
+<script>
+const DATA = /*DATA*/[];
+const NAME = '[NIMI]';
+
+/* ---------- vormi andmed ---------- */
+const TYPES = [
+  ['korter', 'Korter', 'Üürikorter, remonti vajav või uusarendus', '<path d="M9 6h30v36H9z"/><path d="M16 14h4M28 14h4M16 22h4M28 22h4M16 30h4M28 30h4M21 42v-6h6v6"/>'],
+  ['maja', 'Maja', 'Eramu, ridamaja või paarismaja', '<path d="M5 24L24 7l19 17M10 21v21h28V21"/><path d="M20 42V30h8v12"/>'],
+  ['maa', 'Maa või krunt', 'Elamumaa, ärimaa või jagatav maatükk', '<path d="M4 38c8-6 14-6 22 0s14 2 18-2"/><path d="M8 28l6-12 6 12M22 28l7-16 7 16"/>'],
+  ['aripind', 'Äripind', 'Kaubandus, kontor, ladu või tootmine', '<path d="M6 42V16l18-8 18 8v26"/><path d="M14 42V26h20v16M20 32h8"/>'],
+];
+const COUNTIES = ['Harjumaa (sh Tallinn)', 'Hiiumaa', 'Ida-Virumaa', 'Jõgevamaa', 'Järvamaa', 'Läänemaa', 'Lääne-Virumaa', 'Põlvamaa', 'Pärnumaa', 'Raplamaa', 'Saaremaa', 'Tartumaa', 'Valgamaa', 'Viljandimaa', 'Võrumaa'];
+const FIN = [['own', 'Oma raha'], ['loan', 'Laen'], ['unsure', 'Veel selgumisel']];
+const GOALS = [['rent', 'Üüritulu', 'Regulaarne tulu üürist'], ['flip', 'Edasimüük', 'Ost, remont ja müük kasumiga'], ['dev', 'Arendus', 'Uute elamute või ehitise rajamine'], ['hold', 'Pikaajaline hoidmine', 'Väärtuse säilitamine ja kasv']];
+const WHEN = [['now', 'Kohe, 3 kuu jooksul'], ['mid', '3 kuni 6 kuud'], ['late', '6 kuni 12 kuud'], ['free', 'Pole kiiret']];
+const COND = [['ready', 'Valmis, sisseseatud'], ['light', 'Vajab kosmeetilist remonti'], ['major', 'Vajab kapitaalremonti'], ['any', 'Pole oluline']];
+const LABEL = Object.fromEntries([...TYPES.map((t) => [t[0], t[1]]), ...FIN, ...GOALS.map((g) => [g[0], g[1]]), ...WHEN, ...COND]);
+
+const S = { step: 1, d: { type: '', counties: [], place: '', budget: '', fin: '', goal: '', when: '', rooms: [], area: '', cond: '', plot: '', zoning: '', plan: '', utils: [], use: '', text: '', name: '', email: '', phone: '', consent: false } };
+const TOTAL = 6;
+const root = document.getElementById('formroot');
+const $ = (s, r) => (r || document).querySelector(s);
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) { if (k === 'class') e.className = v; else if (k === 'html') e.innerHTML = v; else if (k.startsWith('on')) e[k] = v; else if (v === true) e.setAttribute(k, ''); else if (v !== false && v != null) e.setAttribute(k, v); }
+  kids.flat().forEach((c) => c != null && e.append(c.nodeType ? c : document.createTextNode(c)));
+  return e;
+}
+const errs = {};
+function err(id, msg) { errs[id] = msg; }
+function errBox(id) { return errs[id] ? h('div', { class: 'err', id: id + '-err', role: 'alert' }, errs[id]) : null; }
+function opt(name, value, label, checked, type, sub, big, svg) {
+  const inp = h('input', { type: type || 'radio', name, value, checked: !!checked });
+  const c = h('span', { class: 'c' });
+  if (svg) { const w = document.createElement('span'); w.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true">' + svg + '</svg>'; c.append(w.firstChild); }
+  const t = h('span', {}, label); if (sub) t.append(h('small', {}, sub));
+  c.append(t, h('span', { class: 'tick', 'aria-hidden': 'true' }));
+  return h('label', { class: 'opt' + (big ? ' big' : '') }, inp, c);
+}
+const checked = (name) => [...root.querySelectorAll(`input[name="${name}"]:checked`)].map((i) => i.value);
+const val = (id) => { const e = root.querySelector('#' + id); return e ? e.value.trim() : ''; };
+
+/* ---------- sammud ---------- */
+function stepEls() {
+  const d = S.d;
+  if (S.step === 1) return h('fieldset', {}, h('legend', { id: 'st' }, 'Mida sa otsid?'), h('p', { class: 'help' }, 'Vali üks.'),
+    h('div', { class: 'opts', role: 'radiogroup', 'aria-describedby': errs.type ? 'type-err' : null }, TYPES.map(([k, t, s, svg]) => opt('type', k, t, d.type === k, 'radio', s, true, svg))), errBox('type'));
+  if (S.step === 2) return h('fieldset', {}, h('legend', { id: 'st' }, 'Kus sa otsid?'), h('p', { class: 'help' }, 'Vali üks või mitu maakonda.'),
+    h('div', { class: 'opts' }, COUNTIES.map((c) => opt('county', c, c, d.counties.includes(c), 'checkbox'))), errBox('counties'),
+    h('div', { class: 'field' }, h('label', { for: 'place' }, 'Linn või vald ', h('span', { class: 'hint' }, '(valikuline, nt Tallinn, Viimsi vald)')), h('input', { type: 'text', id: 'place', value: d.place, autocomplete: 'off' })));
+  if (S.step === 3) return h('fieldset', {}, h('legend', { id: 'st' }, 'Eelarve ja finantseerimine'), h('p', { class: 'help' }, 'Eelarve aitab meil välja jätta pakkumised, mis ei sobi.'),
+    h('div', { class: 'field', style: 'margin-top:0' }, h('label', { for: 'budget' }, 'Maksimaalne hind (€)'), h('input', { type: 'number', inputmode: 'numeric', id: 'budget', min: 1000, step: 1000, value: d.budget, class: errs.budget ? 'invalid' : '', 'aria-describedby': errs.budget ? 'budget-err' : null, 'aria-invalid': errs.budget ? 'true' : null }), errBox('budget')),
+    h('div', { class: 'group' }, h('div', { class: 'lbl', id: 'finl' }, 'Kuidas finantseerid?'), h('div', { class: 'opts', role: 'radiogroup', 'aria-labelledby': 'finl', style: 'margin-top:8px' }, FIN.map(([k, t]) => opt('fin', k, t, d.fin === k))), errBox('fin')));
+  if (S.step === 4) return h('fieldset', {}, h('legend', { id: 'st' }, 'Eesmärk ja ajaraam'), h('p', { class: 'help' }, 'Mille jaoks sa kinnisvara ostad ja millal soovid otsustada?'),
+    h('div', { class: 'opts', role: 'radiogroup', 'aria-label': 'Eesmärk' }, GOALS.map(([k, t, s]) => opt('goal', k, t, d.goal === k, 'radio', s))), errBox('goal'),
+    h('div', { class: 'group' }, h('div', { class: 'lbl', id: 'whl' }, 'Ajaraam'), h('div', { class: 'opts', role: 'radiogroup', 'aria-labelledby': 'whl', style: 'margin-top:8px' }, WHEN.map(([k, t]) => opt('when', k, t, d.when === k))), errBox('when')));
+  if (S.step === 5) {
+    const t = d.type; const f = [h('legend', { id: 'st' }, 'Täpsustused'), h('p', { class: 'help' }, 'Kõik väljad pole kohustuslikud, aga mida täpsem, seda parem valik.')];
+    const num = (id, label, hint, v) => h('div', { class: 'field' }, h('label', { for: id }, label, ' ', h('span', { class: 'hint' }, hint || '')), h('input', { type: 'number', inputmode: 'numeric', id, min: 0, value: v }));
+    const sel = (id, label, opts, v) => h('div', { class: 'field' }, h('label', { for: id }, label), h('select', { id }, h('option', { value: '' }, 'Pole oluline'), opts.map(([k, tt]) => h('option', { value: k, selected: v === k }, tt))));
+    if (t === 'korter' || t === 'maja') {
+      f.push(h('div', { class: 'group' }, h('div', { class: 'lbl', id: 'rl' }, 'Tubade arv'), h('div', { class: 'opts', style: 'margin-top:8px;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))', role: 'group', 'aria-labelledby': 'rl' }, ['1', '2', '3', '4', '5+'].map((r) => opt('rooms', r, r === '1' ? '1 tuba' : r + ' tuba', d.rooms.includes(r), 'checkbox')))));
+      f.push(h('div', { class: 'two' }, num('area', 'Pindala vähemalt (m²)', '', d.area), t === 'maja' ? num('plot', 'Krundi suurus vähemalt (m²)', '', d.plot) : h('div')));
+      f.push(sel('cond', 'Seisukord', COND.slice(0, 3), d.cond));
+    } else if (t === 'maa') {
+      f.push(h('div', { class: 'two' }, num('area', 'Suurus vähemalt (m²)', '(nt 3000)', d.area), sel('zoning', 'Sihtotstarve', [['elamu', 'Elamumaa'], ['ari', 'Ärimaa'], ['segu', 'Segahoonestusmaa'], ['maatulundus', 'Maatulundusmaa']], d.zoning)));
+      f.push(sel('plan', 'Detailplaneering', [['jah', 'Peab olema olemas'], ['eelistan', 'Eelistan, kui on']], d.plan));
+      f.push(h('div', { class: 'group' }, h('div', { class: 'lbl', id: 'ul' }, 'Kommunikatsioonid ', h('span', { class: 'hint' }, '(mis peavad olemas olema)')), h('div', { class: 'opts', style: 'margin-top:8px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))', role: 'group', 'aria-labelledby': 'ul' }, [['el', 'Elekter'], ['vesi', 'Vesi'], ['kanal', 'Kanalisatsioon'], ['tee', 'Juurdepääsutee']].map(([k, tt]) => opt('utils', k, tt, d.utils.includes(k), 'checkbox')))));
+    } else {
+      f.push(h('div', { class: 'two' }, num('area', 'Pindala vähemalt (m²)', '', d.area), sel('use', 'Kasutusotstarve', [['kaubandus', 'Kaubandus'], ['kontor', 'Kontor'], ['ladu', 'Ladu või tootmine'], ['toit', 'Toitlustus'], ['muu', 'Muu']], d.use)));
+    }
+    f.push(h('div', { class: 'field' }, h('label', { for: 'text' }, 'Kirjelda oma sõnadega ', h('span', { class: 'hint' }, '(valikuline)')), h('textarea', { id: 'text', placeholder: 'Nt eelistan Kesklinna lähedal, valmis üürnikuga, vältida viimast korrust.' }, d.text)));
+    return h('fieldset', {}, f);
+  }
+  return h('fieldset', {}, h('legend', { id: 'st' }, 'Kontaktandmed'), h('p', { class: 'help' }, 'Kuhu tulemused saata?'),
+    h('div', { class: 'two' },
+      h('div', { class: 'field', style: 'margin-top:0' }, h('label', { for: 'name' }, 'Nimi'), h('input', { type: 'text', id: 'name', autocomplete: 'name', value: d.name, class: errs.name ? 'invalid' : '', 'aria-describedby': errs.name ? 'name-err' : null, 'aria-invalid': errs.name ? 'true' : null }), errBox('name')),
+      h('div', { class: 'field', style: 'margin-top:0' }, h('label', { for: 'email' }, 'E-post'), h('input', { type: 'email', id: 'email', autocomplete: 'email', value: d.email, class: errs.email ? 'invalid' : '', 'aria-describedby': errs.email ? 'email-err' : null, 'aria-invalid': errs.email ? 'true' : null }), errBox('email'))),
+    h('div', { class: 'field' }, h('label', { for: 'phone' }, 'Telefon ', h('span', { class: 'hint' }, '(valikuline)')), h('input', { type: 'tel', id: 'phone', autocomplete: 'tel', value: d.phone })),
+    h('label', { class: 'consent' }, h('input', { type: 'checkbox', id: 'consent', checked: d.consent, 'aria-describedby': errs.consent ? 'consent-err' : null, 'aria-invalid': errs.consent ? 'true' : null }), h('span', {}, 'Nõustun, et minu andmeid töödeldakse otsingusoovi täitmiseks. Täpsemalt: ', h('span', { class: 'ph' }, '[PRIVAATSUSTINGIMUSED]'), '.')), errBox('consent'),
+    h('p', { class: 'proto' }, 'Prototüüp: see vorm ei saada andmeid kuhugi ega salvesta neid. Sobivad pakkumised arvutatakse sinu brauseris.'));
+}
+
+function collect() {
+  const d = S.d;
+  if (S.step === 1) d.type = checked('type')[0] || '';
+  if (S.step === 2) { d.counties = checked('county'); d.place = val('place'); }
+  if (S.step === 3) { d.budget = val('budget'); d.fin = checked('fin')[0] || ''; }
+  if (S.step === 4) { d.goal = checked('goal')[0] || ''; d.when = checked('when')[0] || ''; }
+  if (S.step === 5) { d.rooms = checked('rooms'); d.utils = checked('utils'); ['area', 'cond', 'plot', 'zoning', 'plan', 'use', 'text'].forEach((k) => { const e = root.querySelector('#' + k); if (e) d[k] = e.value.trim(); }); }
+  if (S.step === 6) { d.name = val('name'); d.email = val('email'); d.phone = val('phone'); d.consent = !!(root.querySelector('#consent') || {}).checked; }
+}
+function validate() {
+  Object.keys(errs).forEach((k) => delete errs[k]); const d = S.d;
+  if (S.step === 1 && !d.type) err('type', 'Vali, mida sa otsid.');
+  if (S.step === 2 && !d.counties.length) err('counties', 'Vali vähemalt üks maakond.');
+  if (S.step === 3) { if (!d.budget || +d.budget < 1000) err('budget', 'Sisesta maksimaalne hind eurodes, vähemalt 1000.'); if (!d.fin) err('fin', 'Vali, kuidas finantseerid.'); }
+  if (S.step === 4) { if (!d.goal) err('goal', 'Vali eesmärk.'); if (!d.when) err('when', 'Vali ajaraam.'); }
+  if (S.step === 6) { if (!d.name) err('name', 'Sisesta oma nimi.'); if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email)) err('email', 'Sisesta e-posti aadress kujul nimi@näide.ee.'); if (!d.consent) err('consent', 'Soovi saatmiseks on vaja nõusolekut andmete töötlemiseks.'); }
+  return !Object.keys(errs).length;
+}
+function render(focus) {
+  root.replaceChildren();
+  const pct = Math.round(S.step / TOTAL * 100);
+  root.append(h('div', { class: 'pbar' }, h('div', { class: 'track', role: 'progressbar', 'aria-valuemin': 1, 'aria-valuemax': TOTAL, 'aria-valuenow': S.step, 'aria-label': 'Edenemine' }, h('div', { class: 'fill', style: `width:${pct}%` })), h('div', { class: 'lab' }, `Samm ${S.step} / ${TOTAL}`)));
+  const keys = Object.keys(errs);
+  if (keys.length) root.append(h('div', { class: 'errsum', role: 'alert' }, 'Palun paranda märgitud väljad, et edasi minna.'));
+  const form = h('form', { novalidate: true, onsubmit: (ev) => { ev.preventDefault(); next(); } }, stepEls(),
+    h('div', { class: 'nav' }, S.step > 1 ? h('button', { class: 'btn ghost', type: 'button', onclick: back }, 'Tagasi') : null, h('button', { class: 'btn', type: 'submit' }, S.step === TOTAL ? 'Saada otsingusoov' : 'Edasi')));
+  root.append(form);
+  if (focus) { const t = $('#st') || root; t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true }); const top = root.getBoundingClientRect().top + scrollY - 90; if (top < scrollY) scrollTo({ top, behavior: 'smooth' }); }
+  if (keys.length) { const f = root.querySelector('.invalid, [aria-invalid="true"]') || root.querySelector('.err'); if (f && f.focus) f.focus(); }
+}
+function next() { collect(); if (!validate()) { render(false); return; } if (S.step < TOTAL) { S.step++; render(true); } else done(); }
+function back() { collect(); Object.keys(errs).forEach((k) => delete errs[k]); S.step--; render(true); }
+
+/* ---------- kinnitus ja sobivad pakkumised ---------- */
+const eur = (n) => Math.round(n).toLocaleString('et-EE').replace(/\u00a0/g, ' ') + ' €';
+function matches(d) {
+  if (d.type !== 'korter') return null;
+  const okC = d.counties.includes('Harjumaa (sh Tallinn)') || d.counties.includes('Ida-Virumaa'); if (!okC) return null;
+  const budget = +d.budget; const place = d.place.toLowerCase();
+  let list = DATA.filter((x) => x.p <= budget);
+  list = list.filter((x) => (x.c === 'Tallinn' ? d.counties.includes('Harjumaa (sh Tallinn)') : d.counties.includes('Ida-Virumaa')));
+  if (place) { const toks = place.split(/[,;]+/).map((s) => s.trim()).filter(Boolean); list = list.filter((x) => toks.some((t) => (x.c + ' ' + x.d).toLowerCase().includes(t))); }
+  if (d.rooms.length) list = list.filter((x) => d.rooms.includes(x.r >= 5 ? '5+' : String(x.r)));
+  if (d.area) list = list.filter((x) => x.m >= +d.area);
+  if (d.cond === 'ready') list = list.filter((x) => x.k === 'R');
+  if (d.cond === 'light') list = list.filter((x) => x.k !== 'N');
+  if (d.cond === 'major') list = list.filter((x) => x.k === 'N');
+  const BAD = /ahik|üürnik|maamaja|avarii|iseseisev|mitu eluruumi|laen|seadustamata|plaanitud|viimane korrus|city24/i;
+  list = list.filter((x) => !x.fl.some((w) => BAD.test(w)) && x.s === 'kv.ee');
+  const score = { rent: (x) => x.yl ?? -1, flip: (x) => x.disc ?? -1, hold: (x) => x.disc ?? -1, dev: (x) => x.disc ?? -1 }[d.goal] || ((x) => -x.p);
+  if (d.goal === 'rent') list = list.filter((x) => x.yl !== null && x.yl >= 0.04);
+  if (d.goal === 'flip') list = list.filter((x) => x.k === 'N' && x.disc !== null && x.disc > 0.1);
+  return list.sort((a, b) => score(b) - score(a)).slice(0, 10);
+}
+function done() {
+  const d = S.d; root.replaceChildren(); root.className = 'done';
+  document.querySelector('.pbar')?.remove();
+  const rows = [['Mida otsid', LABEL[d.type]], ['Kus', [...d.counties, d.place].filter(Boolean).join(', ')], ['Eelarve', 'kuni ' + eur(+d.budget) + ', ' + LABEL[d.fin].toLowerCase()], ['Eesmärk', LABEL[d.goal] + ', ' + LABEL[d.when].toLowerCase()]];
+  if (d.rooms.length) rows.push(['Tube', d.rooms.join(', ')]);
+  if (d.area) rows.push(['Pindala', 'vähemalt ' + d.area + ' m²']);
+  if (d.plot) rows.push(['Krundi suurus', 'vähemalt ' + d.plot + ' m²']);
+  if (d.cond) rows.push(['Seisukord', LABEL[d.cond]]);
+  if (d.zoning) rows.push(['Sihtotstarve', { elamu: 'Elamumaa', ari: 'Ärimaa', segu: 'Segahoonestusmaa', maatulundus: 'Maatulundusmaa' }[d.zoning]]);
+  if (d.plan) rows.push(['Detailplaneering', d.plan === 'jah' ? 'peab olema olemas' : 'eelistan, kui on']);
+  if (d.utils.length) rows.push(['Kommunikatsioonid', d.utils.map((k) => ({ el: 'elekter', vesi: 'vesi', kanal: 'kanalisatsioon', tee: 'juurdepääsutee' }[k])).join(', ')]);
+  if (d.use) rows.push(['Kasutusotstarve', { kaubandus: 'Kaubandus', kontor: 'Kontor', ladu: 'Ladu või tootmine', toit: 'Toitlustus', muu: 'Muu' }[d.use]]);
+  if (d.text) rows.push(['Sinu sõnadega', d.text]);
+  const dl = h('dl', { class: 'sum' }, rows.map(([k, v]) => h('div', {}, h('dt', {}, k), h('dd', {}, v))));
+  const m = matches(d);
+  const box = h('div', { class: 'done' }, h('p', { class: 'eyebrow' }, 'Soov vastu võetud'), h('h2', { id: 'st', tabindex: '-1' }, 'Aitäh, ' + d.name.split(' ')[0] + '!'),
+    h('p', { class: 'lead' }, 'Sinu soov on kirjas. Allpool on kokkuvõte ja järgmised sammud.'), dl,
+    h('h3', {}, 'Mis edasi'), h('ol', { class: 'next' },
+      h('li', {}, h('span', {}, 'Vaatame sinu soovi üle ja otsime Eesti pakkumistest sobivad.')),
+      h('li', {}, h('span', {}, 'Täisversioonis saadame sulle kuni 10 sobivat pakkumist linkidena aadressile ' + d.email + ' (vastamise aeg: ', h('span', { class: 'ph' }, '[AEG]'), '). Selles prototüübis ei saadeta midagi, vaid näed sobivaid linke allpool.')),
+      h('li', {}, h('span', {}, 'Sa vaatad pakkumised üle ja otsustad ise, mida edasi teha. Kui soovi tuleb muuta, saada uus soov.'))));
+  if (m && m.length) { const ul = h('ul', { class: 'links' }, m.map((x) => h('li', {}, h('a', { href: x.u, target: '_blank', rel: 'noopener noreferrer' }, `${x.a}, ${x.d}`), h('div', { class: 'm' }, `${eur(x.p)} · ${String(x.m).replace('.', ',')} m² · ${x.r} tuba · ${x.f != null ? 'korrus ' + x.f + '/' + x.of : 'korrus teadmata'}`)))); box.append(h('h3', { style: 'margin-top:34px' }, 'Esimesed sobivad pakkumised'), h('p', { class: 'help', style: 'margin-top:6px' }, 'Automaatne valik kv.ee kuulutustest (andmed ' + document.getElementById('upd').textContent + '). Kuulutuse täisteksti me ei ole kontrollinud, vaata see enne otsust läbi.'), ul); }
+  else if (m) box.append(h('p', { class: 'proto' }, 'Praeguste andmete põhjal ei leidnud ma sinu soovile sobivat korterit. Proovi eelarvet tõsta või nõudeid vähendada.'));
+  else box.append(h('p', { class: 'proto' }, 'Selle soovi kohta ei ole veel automaatseid andmeid (hetkel korterid Tallinnas ja Jõhvis). Täielikus teenuses otsime ka teisi tüüpe ja piirkondi.'));
+  const again = h('button', { class: 'btn ghost', type: 'button', style: 'margin-top:30px', onclick: () => { S.step = 1; Object.assign(S.d, { type: '', counties: [], consent: false }); root.className = ''; render(true); } }, 'Uus otsingusoov');
+  box.append(again); root.append(box);
+  $('#st', root).focus(); scrollTo({ top: root.getBoundingClientRect().top + scrollY - 90, behavior: 'smooth' });
+}
+document.title = document.title; render(false);
+</script>
+</body>
+</html>

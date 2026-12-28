@@ -361,7 +361,9 @@ function watch(markOnly) {
   console.log(`watch_email.txt: ${out.length} kuulutust`);
 }
 
-if (process.argv.includes('--watch')) watch(false);
+module.exports = { assess, R, floors, riskHits, condLabel, btype, T };
+if (require.main !== module) { /* kasutatakse teegina */ }
+else if (process.argv.includes('--watch')) watch(false);
 else if (process.argv.includes('--watch-mark')) watch(true);
 else if (process.argv.includes('--ids')) idsMode((process.argv[process.argv.indexOf('--ids') + 1] || '').split(','));
 else if (process.argv.includes('--valik')) valik();
