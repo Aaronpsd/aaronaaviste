@@ -331,10 +331,42 @@ function idsMode(list) {
   console.log(`ids_email.txt: ${out.length} objekti`);
 }
 
-if (process.argv.includes('--ids')) idsMode((process.argv[process.argv.indexOf('--ids') + 1] || '').split(','));
+// ===================== --watch: kasutaja püsifiltrid (uued/odavnenud kuulutused) =====================
+// Mustamäe 2 tuba 33-50 m2 <=95k; Põhja-Tallinn <=80k (stuudiod kaasa arvatud; >=28 m2 märgitakse "30 m2 klassi", soov ~75k); Tallinn ülejäänud ei kuulu siia.
+const WATCH_FILE = path.join(D, 'watch_seen.json');
+function watchMatch(x) {
+  if (x.city !== 'Tallinn' || x.excl) return null;
+  const fl = floors(x); if (fl && fl.f <= 0) return null;
+  if (x.district === 'Mustamäe' && x.rooms === 2 && x.area >= 33 && x.area <= 50 && x.price <= 95000) return 'Mustamäe 2 tuba ≤95 000 €';
+  if (x.district === 'Põhja-Tallinn' && x.price <= 80000) return x.area >= 28 ? 'Põhja-Tallinn ≥28 m² ≤80 000 € (soov ~75 000 €)' : 'Põhja-Tallinn stuudio/väike ≤80 000 €';
+  return null;
+}
+function watch(markOnly) {
+  let seen = {}; try { seen = JSON.parse(fs.readFileSync(WATCH_FILE, 'utf8')); } catch (e) {}
+  const hits = T.clean.map((x) => ({ x, why: watchMatch(x) })).filter((h) => h.why);
+  const fresh = hits.filter((h) => !(String(h.x.id) in seen) || h.x.price < seen[h.x.id]);
+  if (markOnly) { const ids = JSON.parse(fs.readFileSync(path.join(D, 'watch_ids.json'), 'utf8')); ids.forEach(([id, pr]) => { seen[id] = pr; }); fs.writeFileSync(WATCH_FILE, JSON.stringify(seen)); console.log(`watch_seen.json: ${Object.keys(seen).length}`); return; }
+  const out = [];
+  for (const h of fresh) { const isC24 = String(h.x.id).startsWith('c24-'); const k = isC24 ? null : kaavee(h.x.id); if (k && k.status && k.status !== 'ACTIVE') continue; out.push({ ...h, k, isC24, rh: riskHits(h.x), was: seen[h.x.id] }); }
+  out.sort((a, b) => a.why.localeCompare(b.why) || a.x.price - b.x.price);
+  if (!out.length) { console.log(`Püsifiltri uusi kuulutusi ei ole (sobivaid kokku ${hits.length}, kõik varem näidatud).`); return; }
+  const L = [`Püsifiltrid: ${out.length} uut või odavnenud kuulutust (sobivaid kokku ${hits.length}). Filtrid on ainult hinna, piirkonna ja suuruse järgi, soodsust turu suhtes ega kuulutuse täisteksti ei ole kontrollitud. kv.ee kuulutuste staatus on Kaavee järgi ACTIVE; city24 kuulutuste aktiivsust ei saa kontrollida.`, ''];
+  out.forEach((o, i) => { const x = o.x; const fl = floors(x);
+    L.push(o.x.url, `${i + 1}. ${String(x.address).split(',')[0].trim()}, ${x.district} [${o.why}]`,
+      `   ${eur(x.price)}${o.was ? ` (varem näidatud ${eur(o.was)})` : ''}, ${nm(x.area)} m², ${eur(x.price / x.area)}/m², ${x.rooms} tuba, korrus ${fl ? fl.f + '/' + fl.of + (fl.f === fl.of ? ' (VIIMANE korrus)' : '') : 'teadmata'}, seisukord: ${condLabel(x)}${x.year ? ', ehitusaasta ' + x.year : ''}`,
+      `   Staatus: ${o.isC24 ? 'city24, aktiivsust ei saa kontrollida' : 'kv.ee, Kaavee ACTIVE'}${o.k && o.k.priceInfo && o.k.priceInfo.first && o.k.priceInfo.first !== o.k.priceInfo.last ? `; hind ${eur(o.k.priceInfo.first)} → ${eur(o.k.priceInfo.last)}` : ''}${o.rh.length ? '; tekstiriskid: ' + o.rh.join(', ') : ''}`, '');
+  });
+  fs.writeFileSync(path.join(D, 'watch_email.txt'), `Püsifilter: ${out.length} uut/odavnenud (Mustamäe 2t ≤95k, Põhja-Tallinn ≤80k)\n\n${L.join('\n')}`);
+  fs.writeFileSync(path.join(D, 'watch_ids.json'), JSON.stringify(out.map((o) => [o.x.id, o.x.price])));
+  console.log(`watch_email.txt: ${out.length} kuulutust`);
+}
+
+if (process.argv.includes('--watch')) watch(false);
+else if (process.argv.includes('--watch-mark')) watch(true);
+else if (process.argv.includes('--ids')) idsMode((process.argv[process.argv.indexOf('--ids') + 1] || '').split(','));
 else if (process.argv.includes('--valik')) valik();
 else if (process.argv.includes('--top')) top();
 else if (process.argv.includes('--preview')) preview();
 else if (process.argv.includes('--daily')) daily();
 else if (process.argv.includes('--mark-sent')) markSent();
-else console.log('Kasutus: --preview | --daily | --mark-sent');
+else console.log('Kasutus: --preview | --daily | --mark-sent | --watch | --watch-mark');
