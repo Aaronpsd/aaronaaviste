@@ -206,7 +206,8 @@ function daily() {
     const prev = sent.get(a.x.id);
     if (prev !== undefined && !(a.x.price < prev)) continue; // sama korter uuesti ainult kui hind on langenud
     const k = kaavee(a.x.id);
-    if (k && k.status && k.status !== 'ACTIVE') { console.log(`Välja jäetud: ${a.x.address}: Kaavee staatus ${k.status}`); continue; }
+    if (!k || !k.status) { console.log(`Välja jäetud: ${a.x.address}: Kaavee staatust ei leitud, aktiivsust ei saa kinnitada`); continue; }
+    if (k.status !== 'ACTIVE') { console.log(`Välja jäetud: ${a.x.address}: Kaavee staatus ${k.status}`); continue; }
     const bk = (x) => String(x.address).split(',')[0].toLowerCase().replace(/[-/]\s*\d+[a-z]?$/, '').replace(/\s+/g, ' ').trim() + '|' + x.district;
     if (fresh.some((o) => bk(o.x) === bk(a.x) && floors(o.x) && floors(a.x) && floors(o.x).f === floors(a.x).f && Math.abs(o.x.area / a.x.area - 1) < 0.05)) { console.log(`Välja jäetud (tõenäoline duplikaat): ${a.x.address}`); continue; }
     a.kaavee = k; fresh.push(a); if (fresh.length === 5) break;
@@ -309,7 +310,8 @@ function idsMode(list) {
     const x = T.clean.find((y) => String(y.id) === String(id));
     if (!x) { console.log(`Pole andmetes: ${id}`); continue; }
     const a = assess(x, true); const k = kaavee(x.id);
-    if (k && k.status && k.status !== 'ACTIVE') { console.log(`Välja jäetud: ${x.address}: Kaavee staatus ${k.status}`); continue; }
+    if (!k || !k.status) { console.log(`Välja jäetud: ${x.address}: Kaavee staatust ei leitud`); continue; }
+    if (k.status !== 'ACTIVE') { console.log(`Välja jäetud: ${x.address}: Kaavee staatus ${k.status}`); continue; }
     a.kaavee = k; if (a.lt) a.lt = { ...a.lt, ok: true }; if (a.flip) a.flip = { ...a.flip, ok: true }; out.push(a);
   }
   const rank = (a) => { const f = (a.disc !== null && a.disc >= R.minDisc && !a.fails.length) ? 1 : 0; const lt = a.lt ? a.lt.net / R[a.reg].minNet : 0; const fl = a.flip ? a.flip.profit / R.flipMinProfit : 0; return f * 10 + Math.min(1, a.disc === null ? 0 : a.disc / R.minDisc) + Math.min(1.5, Math.max(lt, fl)); };
@@ -349,11 +351,11 @@ function watch(markOnly) {
   for (const h of fresh) { const isC24 = String(h.x.id).startsWith('c24-'); const k = isC24 ? null : kaavee(h.x.id); if (k && k.status && k.status !== 'ACTIVE') continue; out.push({ ...h, k, isC24, rh: riskHits(h.x), was: seen[h.x.id] }); }
   out.sort((a, b) => a.why.localeCompare(b.why) || a.x.price - b.x.price);
   if (!out.length) { console.log(`Püsifiltri uusi kuulutusi ei ole (sobivaid kokku ${hits.length}, kõik varem näidatud).`); return; }
-  const L = [`Püsifiltrid: ${out.length} uut või odavnenud kuulutust (sobivaid kokku ${hits.length}). Filtrid on ainult hinna, piirkonna ja suuruse järgi, soodsust turu suhtes ega kuulutuse täisteksti ei ole kontrollitud. kv.ee kuulutuste staatus on Kaavee järgi ACTIVE; city24 kuulutuste aktiivsust ei saa kontrollida.`, ''];
+  const L = [`Püsifiltrid: ${out.length} uut või odavnenud kuulutust (sobivaid kokku ${hits.length}). Filtrid on ainult hinna, piirkonna ja suuruse järgi, soodsust turu suhtes ega kuulutuse täisteksti ei ole kontrollitud. kv.ee kuulutuste staatus (Kaavee) on iga rea juures; city24 kuulutuste aktiivsust ei saa kontrollida. Seisukorda ei ole kirjas, sest see ei ole filter.`, ''];
   out.forEach((o, i) => { const x = o.x; const fl = floors(x);
     L.push(o.x.url, `${i + 1}. ${String(x.address).split(',')[0].trim()}, ${x.district} [${o.why}]`,
-      `   ${eur(x.price)}${o.was ? ` (varem näidatud ${eur(o.was)})` : ''}, ${nm(x.area)} m², ${eur(x.price / x.area)}/m², ${x.rooms} tuba, korrus ${fl ? fl.f + '/' + fl.of + (fl.f === fl.of ? ' (VIIMANE korrus)' : '') : 'teadmata'}, seisukord: ${condLabel(x)}${x.year ? ', ehitusaasta ' + x.year : ''}`,
-      `   Staatus: ${o.isC24 ? 'city24, aktiivsust ei saa kontrollida' : 'kv.ee, Kaavee ACTIVE'}${o.k && o.k.priceInfo && o.k.priceInfo.first && o.k.priceInfo.first !== o.k.priceInfo.last && o.k.priceInfo.last === x.price ? `; hind ${eur(o.k.priceInfo.first)} → ${eur(o.k.priceInfo.last)}` : ''}${o.rh.length ? '; tekstiriskid: ' + o.rh.join(', ') : ''}`, '');
+      `   ${eur(x.price)}${o.was ? ` (varem näidatud ${eur(o.was)})` : ''}, ${nm(x.area)} m², ${eur(x.price / x.area)}/m², ${x.rooms} tuba, korrus ${fl ? fl.f + '/' + fl.of + (fl.f === fl.of ? ' (VIIMANE korrus)' : '') : 'teadmata'}${x.year ? ', ehitusaasta ' + x.year : ''}`,
+      `   Staatus: ${o.isC24 ? 'city24, aktiivsust ei saa kontrollida' : (o.k && o.k.status === 'ACTIVE' ? 'kv.ee, Kaavee ACTIVE' : 'kv.ee, Kaavee staatust ei leitud, aktiivsust ei saa kontrollida')}${o.k && o.k.priceInfo && o.k.priceInfo.first && o.k.priceInfo.first !== o.k.priceInfo.last && o.k.priceInfo.last === x.price ? `; hind ${eur(o.k.priceInfo.first)} → ${eur(o.k.priceInfo.last)}` : ''}${o.rh.length ? '; tekstiriskid: ' + o.rh.join(', ') : ''}${(() => { const h = (o.k && o.k.history || []).filter((e) => e.status === 'ACTIVE' && e.price > 0); return h.length > 120 && h.every((e) => e.price === h[0].price) ? `; NB: turul ${h.length} aktiivset päeva ilma ühegi hinnalanguseta, kontrolli enne täisteksti, pinda ja seisukorda` : ''; })()}`, '');
   });
   fs.writeFileSync(path.join(D, 'watch_email.txt'), `Püsifilter: ${out.length} uut/odavnenud (Mustamäe ≤80k, ~20 m² ≤70k; Põhja-Tallinn ≤80k)\n\n${L.join('\n')}`);
   fs.writeFileSync(path.join(D, 'watch_ids.json'), JSON.stringify(out.map((o) => [o.x.id, o.x.price])));
