@@ -35,7 +35,7 @@ const text = (x) => `${x.title} ${x.note} ${x.details}`;
 const btype = (x) => { const d = x.details || ''; return /paneel/i.test(d) ? 'paneel' : /puitmaja|palkmaja/i.test(d) ? 'puit' : /kivimaja|telliskivi|monoliit|silikaat|plokk/i.test(d) ? 'kivi' : null; };
 const era = (y) => (!y ? null : y < 1960 ? 'a' : y < 1990 ? 'b' : y < 2010 ? 'c' : 'd');
 const cls = (x) => (x.cond === 'N' ? 'N' : x.cond === 'M' ? 'M' : 'R');
-const condLabel = (x) => (x.cond === 'N' ? 'vajab remonti' : x.cond === 'R' || x.cond === 'P' ? 'renoveeritud/heas korras' : /keskmises\s+seisukorras|rahuldav|\bkorras\b|san\.?\s*remont|kosmeetiline|vajab\s+kosmeet/i.test(`${x.title} ${x.note} ${x.details}`) ? 'keskmine' : 'kuulutuses puudub (arvutuses eeldatud keskmine)');
+const condLabel = (x) => (x.cond === 'N' ? 'vajab remonti' : x.cond === 'R' || x.cond === 'P' ? (/renov|remont|uuenda|valmis|heas\s+korras|korda\s+tehtud|uus\s+(köök|torustik|elektri|põrand|viimistlus)/i.test(`${x.title} ${x.note} ${x.details}`) ? 'renoveeritud/heas korras' : 'renoveeritud/heas korras (tuletatud atribuudist "uus", ei ole kinnitatud)') : /keskmises\s+seisukorras|rahuldav|\bkorras\b|san\.?\s*remont|kosmeetiline|vajab\s+kosmeet/i.test(`${x.title} ${x.note} ${x.details}`) ? 'keskmine' : 'kuulutuses puudub (arvutuses eeldatud keskmine)');
 const floors = (x) => { const m = /Korrus\s+(-?\d+)\s*\/\s*(\d+)/i.exec(x.details || ''); return m ? { f: +m[1], of: +m[2] } : null; };
 const TALLINN_GROUPS = [['Lasnamäe', 'Mustamäe', 'Haabersti', 'Põhja-Tallinn', 'Kristiine'], ['Kesklinn', 'Kristiine', 'Põhja-Tallinn'], ['Nõmme', 'Pirita', 'Haabersti', 'Mustamäe']];
 const similarDistricts = (x) => { const s = new Set([x.district]); TALLINN_GROUPS.filter((g) => g.includes(x.district)).forEach((g) => g.forEach((d) => s.add(d))); return s; };
@@ -50,7 +50,7 @@ const RISKS = [
   ['maamaja/küla', /maamaj\w*|maakodu|autosõitu|\bküla(s)?\b/i, null],
   ['ahiküte', /ahi-?k[üu]t|ahjuk[üu]t|ahjuga|puuk[üu]t|kaminak[üu]t|\bahi\b/i, null],
   ['puudub iseseisev liitumine', /puudub\s+iseseisev|iseseisev\w*\s+liitumi\w*\s+puudub|ei\s+ole\s+iseseisv/i, null],
-  ['mitu eluruumi/mitte-korter', /kaks\s+(sisustatud\s+)?\w*\s*eluruumi|eraldi\s+sissepääsuga\s+soodne\s+pind|äripind|büroopind|ärikorter/i, null],
+  ['mitu eluruumi/mitte-korter', /kaks\s+(sisustatud\s+)?\w*\s*eluruumi|kaks\s+eraldiseisvat\s+korterit|korterit\s+ühe\s+(tervikliku\s+)?omandina|eraldi\s+sissepääsuga\s+soodne\s+pind|äripind|büroopind|ärikorter/i, null],
   ['avariiline/niiskus', /avariiline|avarii|lagunenud|laguneb|varisemis|hallitus|niiskuskahjust|veekahjust|lekkiv/i, null],
   ['seadustamata ümberehitus', /planeeringut\s+on\s+muudetud|seadustamata|kooskõlastamata|ebaseaduslik|legaliseer|ümberehitus(?!ta)/i, /ümberehitus(ed)?\s+(on\s+)?seadustatud|seadustatud/i],
 ];
@@ -218,7 +218,8 @@ function daily() {
   const subject = `Mega diil: ${f.x.address.split(',').slice(0, 2).join(',')} – ${eur(f.x.price)}, ${pc(f.disc, 0)} alla turu${fresh.length > 1 ? ` (+${fresh.length - 1} veel)` : ''}`;
   const L = [];
   fresh.forEach((a, i) => L.push(...block(a, i + 1)));
-  const c24 = skippedC24.filter((a) => !readSent().has(a.x.id)).slice(0, 3);
+  const twinBad = (a) => { const tw = [...T.excluded, ...T.clean].find((y) => !String(y.id).startsWith('c24-') && y.district === a.x.district && Math.abs(y.area / a.x.area - 1) < 0.01 && Math.abs(y.price / a.x.price - 1) < 0.005); if (!tw) return null; const rh = riskHits(tw); const fl = floors(tw); const sok = /sokli|keldri|kelder/i.test(`${tw.details} ${tw.title}`) || (fl && fl.f <= 0); const why = [tw.excl, ...rh, sok ? 'soklikorrus' : null].filter(Boolean); return why.length ? `${tw.url}: ${why.join(', ')}` : null; };
+  const c24 = skippedC24.filter((a) => !readSent().has(a.x.id)).filter((a) => { const b = twinBad(a); if (b) console.log(`city24 kandidaat välja (kv.ee kaksik risk): ${a.x.address}: ${b}`); return !b; }).slice(0, 3);
   if (c24.length) {
     L.push('=== CITY24 KANDIDAADID: AKTIIVSUST EI SAANUD KONTROLLIDA (kontrolli ise city24 lehelt, kas kuulutus on aktiivne; kv.ee staatust (Kaavee) city24 jaoks ei ole; kuulutuse täistekst puudub, seega tekstiriske (KÜ laen, üürnik) on kontrollitud ainult pealkirja ja atribuutide järgi) ===', '');
     c24.forEach((a, i) => L.push(...block(a, 'C' + (i + 1))));
@@ -238,6 +239,8 @@ function block(a, n) {
   if (a.flip && a.flip.ok) L.push(`   Flip: müügihind ${eur(a.flip.arv)} (renoveeritud võrdluste mediaan ${eur(a.flip.arvM2)}/m², ${a.flip.arvN} võrdlust, miinus 5%); kulud: ostuhind ${eur(x.price)}, ostukulud ${eur(a.flip.buy)}, remont ${eur(a.flip.reno)} + 12% reserv ${eur(a.flip.reserve)}, hoidmine ${R.flipMonths} kuud ${eur(a.flip.hold)}, müügikulud ${eur(a.flip.sellC)}; puhaskasum enne tulumaksu ${eur(a.flip.profit)} (lävend ${eur(R.flipMinProfit)}).`);
   { const k = a.kaavee; const h = k && Array.isArray(k.history) ? k.history : []; const pi = k && k.priceInfo;
     if (pi && pi.first && h.length) { const act = h.filter((e) => e.status === 'ACTIVE' && e.price > 0); const inact = h.length - act.length; const days = act.length; const drops = act.filter((e, i) => i && e.price < act[i - 1].price).length; L.push(`   Hinnaajalugu (Kaavee): esimene hind ${eur(pi.first)}, praegu ${eur(pi.last)} (${pc(pi.rel, 0)}), ${drops} hinnalangust, ajaloos ${days} aktiivset päeva${inact ? ` (lisaks ${inact} päeva, mil kuulutus oli mitteaktiivne ehk turult ära)` : ''}.${days > 120 && drops === 0 ? ' NB: kaua turul ilma ühegi hinnalanguseta (müüja ei ole hinda langetanud, hind ei pruugi olla turuhind).' : ''}`); } }
+  { const base = (y) => String(y.address).split(',')[0].toLowerCase().replace(/[-/]\s*\d+[a-z]?$/, '').replace(/\s+/g, ' ').trim(); const sib = T.clean.filter((y) => String(y.id) !== String(a.x.id) && y.city === a.x.city && y.district === a.x.district && base(y) === base(a.x) && y.area >= 15 && y.eurM2 > 1.8 * a.x.eurM2).sort((p, q) => p.eurM2 - q.eurM2)[0]; if (sib) L.push(`   NB: samas majas (${sib.url}) müüakse teist korterit hinnaga ${eur(sib.eurM2)}/m² (${nm(sib.area)} m², ${eur(sib.price)}), see korter on ${nm(sib.eurM2 / a.x.eurM2)} korda odavam €/m² kohta: kontrolli, kas tegu on tavalise korteriomandi ja elamispinnaga.`); }
+  { const pv = readSent().get(String(a.x.id)); if (pv !== undefined && a.x.price < pv) L.push(`   NB: korduskiri, sama kuulutus saadeti varem hinnaga ${eur(pv)}, hind on nüüd ${eur(a.x.price)}.`); }
   if (a.bid) L.push(`   Kauplemisvaruga (info, ei loe lävendisse): ostuhind ~${eur(a.bid)} (−${pc(a.neg, 0)}).`);
   const maxes = [x.price]; if (a.lt && a.lt.ok) maxes.push(a.lt.maxPrice); if (a.flip && a.flip.ok) maxes.push(a.flip.maxPrice);
   const maxP = Math.min(x.price, Math.max(...maxes.slice(1)));
